@@ -224,7 +224,7 @@ const DEMOS = [
    tags:["console.redhat.com"], featured:false},
   {icon:"☁️", name:"Multi-Cloud & Virt Provisioning", category:"Integration",
    desc:"VMware, Azure, AWS and OpenShift Virtualization used as inventory sources (via plugins) and for provisioning.",
-   tags:["VMware","Azure","AWS"], featured:false},
+   tags:["VMware","Azure","AWS","OpenShift Virt"], featured:false},
   {icon:"✉️", name:"Email Notifications", category:"Integration",
    desc:"Email integration for notifications and reports.",
    tags:["Email server"], featured:false},
@@ -250,7 +250,7 @@ const DEMOS = [
    desc:"Okta SAML integration with fully configured RBAC.",
    tags:["Okta"], featured:false},
   {icon:"🧱", name:"Terraform IaC", category:"Integration",
-   desc:"Integration with Terraform for infrastructure as code.",
+   desc:"Integration with Terraform CLI or Terraform Cloud for infrastructure as code.",
    tags:["Terraform"], featured:false},
   {icon:"📏", name:"OPA Policy Enforcement", category:"Integration",
    desc:"Open Policy Agent integration for policy enforcement.",
@@ -258,7 +258,7 @@ const DEMOS = [
 
   // Core Automation (Slide 2)
   {icon:"🚀", name:"Cross-Platform Provisioning Workflow", category:"Core",
-   desc:"Provisioning, configuration (incl. adding hosts to IDM/AD), and web app deployment on RHEL 9/10 and Windows 2025 using Ansible and Terraform + TF Actions. Complex, hypervisor/OS-agnostic workflows add F5/Citrix and certs across VMware, Azure, AWS, OCP Virt, and SNOW.",
+   desc:"Provisioning, configuration (incl. adding hosts to IDM/AD), and web app deployment on RHEL 9/10 and Windows 2025 using Ansible or Terraform + TF Actions. Complex, hypervisor/OS-agnostic workflows add F5/Citrix and certs across VMware, Azure, AWS, OCP Virt, and SNOW.",
    tags:["RHEL","Windows","Terraform","F5","VMware","Azure","AWS","OpenShift Virt","ServiceNow","IDM"], featured:false},
   {icon:"🏗️", name:"Three-Tier Web App Deployment", category:"Core",
    desc:"Provision and configure a three-tier web app (JBCS/EAP/Postgres) on RHEL 9, including adding hosts to IDM or AD.",
@@ -280,7 +280,7 @@ const DEMOS = [
    tags:["ServiceNow"], featured:true},
   {icon:"🌐", name:"Network Automation (Cisco/Arista)", category:"Core",
    desc:"Device backups and dynamic survey-based restore, traditional and resource-module config, config-as-code with webhooks, and resource updates on Cisco NX-OS, Cisco IOS-XE, and Arista EOS, with interface reporting.",
-   tags:["Cisco IOS-XE, NXOS, Arista EOS"], featured:false},
+   tags:["Cisco IOS-XE","Cisco NXOS", "Arista EOS"], featured:false},
   {icon:"⎈", name:"OpenShift Resource & App Deployment", category:"Core",
    desc:"Create OpenShift resources such as namespaces and projects, and deploy a full web application (or Pacman), including services and routes.",
    tags:["OpenShift"], featured:false},
@@ -327,7 +327,7 @@ const DEMOS = [
    tags:["Prometheus/Alertmanager"], featured:false},
   {icon:"🌐", name:"Network Interface Auto-Remediation", category:"EDA",
    desc:"Remediation for interface changes on Arista EOS, Cisco IOS, and Cisco NX-OS.",
-   tags:["Cisco IOS-XE, NXOS, Arista EOS"], featured:false},
+   tags:["Cisco IOS-XE", "Cisco NXOS", "Arista EOS"], featured:false},
   {icon:"🎫", name:"ServiceNow EDA Notification Service", category:"EDA",
    desc:"Event-driven notification service that posts updates directly into ServiceNow.",
    tags:["ServiceNow"], featured:false},
@@ -348,10 +348,10 @@ const DEMOS = [
 ];
 
 const TECH = [
-  "Satellite","Azure","AWS","VMware","Terraform","ServiceNow","IDM","Active Directory",
-  "Windows","RHEL","Red Hat Lightspeed","Cisco IOS-XE, NXOS, Arista EOS","Splunk",
-  "Prometheus/Alertmanager","Grafana","Datadog","Dynatrace","Email server","F5",
-  "NetScaler ADC","OpenShift","JBoss EAP","CyberArk Conjur","HashiCorp Vault",
+  "Satellite","Azure","AWS","VMware","OpenShift Virt","Terraform CLI","Terraform Cloud","ServiceNow","IDM","Active Directory",
+  "Windows","RHEL","Red Hat Lightspeed","Cisco IOS-XE", "Cisco NXOS", "Arista EOS","Splunk",
+  "Prometheus/Alertmanager","Grafana","ELK Stack","Datadog","Dynatrace","LogicMonitor","Email server","F5",
+  "NetScaler ADC","OpenShift","DevSpaces","Developer Hub","JBoss EAP","CyberArk Conjur","HashiCorp Vault",
   "Palo Alto","QRadar","Snort","Mattermost","Jenkins","Nexus","Dependency-Track"
 ];
 
