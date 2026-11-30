@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadowman Demos</title>
+<style>
+  :root {
+    --bg: #15171c;
+    --bg-elevated: #1c1f27;
+    --bg-hover: #242833;
+    --border: #2d313c;
+    --text: #e7e9ee;
+    --text-muted: #9aa1b0;
+    --accent: #ee0000;
+    --accent-soft: rgba(238,0,0,0.15);
+    --pill-bg: #262a34;
+    --pill-active-bg: #ee0000;
+    --pill-active-text: #ffffff;
+    --tag-bg: #2a2e3a;
+    --tag-text: #c3c8d4;
+    --cat-integration: #3b82f6;
+    --cat-core: #22c55e;
+    --cat-eda: #a855f7;
+    --cat-ao: #f59e0b;
+    --radius: 10px;
+  }
+  body.light {
+    --bg: #f7f7f9;
+    --bg-elevated: #ffffff;
+    --bg-hover: #f0f1f4;
+    --border: #e2e4ea;
+    --text: #1a1c22;
+    --text-muted: #5b6270;
+    --pill-bg: #eceef2;
+    --tag-bg: #eceef2;
+    --tag-text: #3a3f4b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: inherit; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .topbar .brand {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-weight: 700; font-size: 1.05rem; text-decoration: none;
+  }
+  .topbar .brand .logo { font-size: 1.3rem; }
+  .topbar .brand .sub { color: var(--text-muted); font-weight: 400; font-size: 0.85rem; }
+  .mode-toggle {
+    background: var(--pill-bg); border: 1px solid var(--border); color: var(--text);
+    padding: 0.4rem 0.8rem; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
+  }
+  .shell { display: flex; min-height: calc(100vh - 54px); }
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 1.25rem 1rem;
+    background: var(--bg-elevated);
+  }
+  .sidebar h4 {
+    text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.08em;
+    color: var(--text-muted); margin: 1.1rem 0 0.5rem;
+  }
+  .sidebar h4:first-child { margin-top: 0; }
+  .sidebar a.nav-link {
+    display: block; padding: 0.4rem 0.5rem; border-radius: 6px;
+    text-decoration: none; color: var(--text); font-size: 0.92rem;
+  }
+  .sidebar a.nav-link:hover { background: var(--bg-hover); }
+  .promo-box {
+    margin-top: 1rem; padding: 0.9rem; border-radius: var(--radius);
+    background: linear-gradient(145deg, #2a0d0d, #1c1f27);
+    border: 1px solid var(--border);
+    font-size: 0.82rem; color: var(--text-muted);
+  }
+  .promo-box strong { color: var(--text); display: block; margin-bottom: 0.3rem; font-size: 0.9rem; }
+  .promo-box a { color: #ff9c9c; text-decoration: none; font-weight: 600; }
+  .tech-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem; }
+  .tech-pill {
+    background: var(--tag-bg); color: var(--tag-text);
+    font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .main { flex: 1; padding: 1.5rem 2rem 3rem; max-width: 1200px; }
+  .page-title { font-size: 1.8rem; margin: 0 0 0.3rem; }
+  .page-sub { color: var(--text-muted); margin: 0 0 1.5rem; max-width: 760px; line-height: 1.5; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.75rem; }
+  .pill {
+    background: var(--pill-bg); border: 1px solid var(--border); color: var(--text);
+    padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.85rem; cursor: pointer;
+  }
+  .pill.active { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: transparent; }
+  .search-box {
+    flex: 1; min-width: 200px;
+    background: var(--pill-bg); border: 1px solid var(--border); color: var(--text);
+    padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.85rem;
+  }
+  section.block { margin-bottom: 2.5rem; }
+  section.block h2 { font-size: 1.1rem; margin-bottom: 0.9rem; }
+  .featured-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .card {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .card .icon { font-size: 1.6rem; }
+  .card .cat-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--text-muted); }
+  .badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600; }
+  .badge.Integration { background: rgba(59,130,246,0.18); color: var(--cat-integration); }
+  .badge.Core { background: rgba(34,197,94,0.18); color: var(--cat-core); }
+  .badge.EDA { background: rgba(168,85,247,0.18); color: var(--cat-eda); }
+  .badge.AO { background: rgba(245,158,11,0.18); color: var(--cat-ao); }
+  .card .title { font-weight: 700; font-size: 1rem; }
+  .card .desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; flex: 1; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .tag { background: var(--tag-bg); color: var(--tag-text); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
+  table.catalog { width: 100%; border-collapse: collapse; }
+  table.catalog th {
+    text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border);
+  }
+  table.catalog td { padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 0.88rem; }
+  table.catalog tr:hover td { background: var(--bg-hover); }
+  table.catalog .name-cell { font-weight: 600; white-space: nowrap; }
+  table.catalog .desc-cell { color: var(--text-muted); max-width: 420px; }
+  .empty-state { padding: 2rem; text-align: center; color: var(--text-muted); display: none; }
+  .footer-credit {
+    margin-top: 2rem; font-size: 0.78rem; color: var(--text-muted); text-align: center;
+  }
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .featured-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="#">
+    <span class="logo">🧑‍🚀</span> Shadowman Demos <span class="sub">by Alex Dworjan</span>
+  </a>
+  <button class="mode-toggle" id="modeToggle">Light mode</button>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h4>Categories</h4>
+    <a class="nav-link" data-filter="all" href="#catalog">📋 All</a>
+    <a class="nav-link" data-filter="Integration" href="#catalog">🔌 Integrations</a>
+    <a class="nav-link" data-filter="Core" href="#catalog">⚙️ Core Automation</a>
+    <a class="nav-link" data-filter="EDA" href="#catalog">⚡ Event-Driven Ansible</a>
+    <a class="nav-link" data-filter="AO" href="#catalog">🧠 Automation Orchestrator</a>
+
+    <h4 id="tech">Tech included</h4>
+    <div class="tech-pills" id="techPills"></div>
+  </aside>
+
+  <main class="main">
+    <h1 class="page-title">Shadowman Demos</h1>
+    <p class="page-sub">
+      A catalog of integrations and demo capabilities built into the Shadowman AAP demo environment —
+      covering core automation, event-driven remediation, and Automation Orchestrator workflows across
+      cloud, network, security, and ITSM tooling.
+    </p>
+
+    <div class="filter-row" id="filterRow">
+      <button class="pill active" data-filter="all">All (0)</button>
+      <button class="pill" data-filter="Integration">Integrations (0)</button>
+      <button class="pill" data-filter="Core">Core (0)</button>
+      <button class="pill" data-filter="EDA">EDA (0)</button>
+      <button class="pill" data-filter="AO">AO (0)</button>
+      <input class="search-box" id="searchBox" type="text" placeholder="Search demos…">
+    </div>
+
+    <section class="block" id="featured">
+      <h2>Featured</h2>
+      <div class="featured-grid" id="featuredGrid"></div>
+    </section>
+
+    <section class="block" id="catalog">
+      <h2>All demos</h2>
+      <table class="catalog">
+        <thead>
+          <tr><th></th><th>Name</th><th>Description</th><th>Category</th><th>Tags</th></tr>
+        </thead>
+        <tbody id="catalogBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState">No demos match your search.</div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+const DEMOS = [
+  // Integrations (Slide 1)
+  {icon:"🎫", name:"ServiceNow Self-Service IT", category:"Integration",
+   desc:"Self-service IT catalog, ticket remediation, and dynamic inventory using ServiceNow plugins.",
+   tags:["ServiceNow"], featured:false},
+  {icon:"📊", name:"Monitoring & Event-Driven Automation", category:"Integration",
+   desc:"Grafana, Prometheus, AlertManager, Datadog, Dynatrace and LogicMonitor feed basic EDA, AIOps, and Automation Orchestrator.",
+   tags:["Grafana","Prometheus","Datadog","Dynatrace"], featured:false},
+  {icon:"📨", name:"Splunk External Logging", category:"Integration",
+   desc:"Forward logs to Splunk for centralized external logging.",
+   tags:["Splunk"], featured:false},
+  {icon:"🔐", name:"IDM & AD Integration", category:"Integration",
+   desc:"DNS management and fully configured RBAC via IDM and Active Directory.",
+   tags:["IDM","Active Directory"], featured:false},
+  {icon:"🛰️", name:"Satellite Inventory & Remediation", category:"Integration",
+   desc:"Satellite as an inventory source and subscription manager, integrated with Red Hat Lightspeed for automatic remediation via Automation Orchestrator.",
+   tags:["Satellite","Red Hat Lightspeed"], featured:false},
+  {icon:"📦", name:"Automation Analytics, Hub & PAH", category:"Integration",
+   desc:"Integration with Automation Analytics, Automation Hub, and Private Automation Hub.",
+   tags:[], featured:false},
+  {icon:"☁️", name:"Multi-Cloud & Virt Provisioning", category:"Integration",
+   desc:"VMware, Azure, AWS and OpenShift Virtualization used as inventory sources (via plugins) and for provisioning.",
+   tags:["VMware","Azure","AWS"], featured:false},
+  {icon:"✉️", name:"Email Notifications", category:"Integration",
+   desc:"Email integration for notifications and reports.",
+   tags:["Email server"], featured:false},
+  {icon:"⚖️", name:"F5 & NetScaler Load Balancing", category:"Integration",
+   desc:"Integration with F5 and NetScaler ADC for load balancing.",
+   tags:["F5","NetScaler ADC"], featured:false},
+  {icon:"⎈", name:"OpenShift & Dev Spaces", category:"Integration",
+   desc:"Integration with OpenShift and OpenShift Dev Spaces.",
+   tags:["OpenShift"], featured:false},
+  {icon:"☕", name:"JBoss EAP & JBCS", category:"Integration",
+   desc:"Integration with JBoss EAP and JBoss Core Services (JBCS).",
+   tags:["JBoss EAP"], featured:false},
+  {icon:"🔑", name:"CyberArk Conjur & HashiCorp Vault", category:"Integration",
+   desc:"External credential vaulting with CyberArk Conjur and HashiCorp Vault.",
+   tags:["CyberArk Conjur","HashiCorp Vault"], featured:false},
+  {icon:"💬", name:"Mattermost Chat", category:"Integration",
+   desc:"Mattermost integration to simulate Slack-style ChatOps notifications.",
+   tags:["Mattermost"], featured:false},
+  {icon:"🛡️", name:"Security Event Chain", category:"Integration",
+   desc:"Palo Alto, Snort and QRadar integration with ServiceNow for security event response.",
+   tags:["Palo Alto","QRadar","Snort"], featured:false},
+  {icon:"🪪", name:"Okta SAML RBAC", category:"Integration",
+   desc:"Okta SAML integration with fully configured RBAC.",
+   tags:[], featured:false},
+  {icon:"🧱", name:"Terraform IaC", category:"Integration",
+   desc:"Integration with Terraform for infrastructure as code.",
+   tags:["Terraform"], featured:false},
+  {icon:"📏", name:"OPA Policy Enforcement", category:"Integration",
+   desc:"Open Policy Agent integration for policy enforcement.",
+   tags:[], featured:false},
+
+  // Core Automation (Slide 2)
+  {icon:"🚀", name:"Cross-Platform Provisioning Workflow", category:"Core",
+   desc:"Provisioning, configuration (incl. adding hosts to IDM/AD), and web app deployment on RHEL 9/10 and Windows 2025 using Ansible and Terraform + TF Actions. Complex, hypervisor/OS-agnostic workflows add F5/Citrix and certs across VMware, Azure, AWS, OCP Virt, and SNOW.",
+   tags:["RHEL","Windows","Terraform","F5","VMware","Azure","AWS","ServiceNow","IDM"], featured:false},
+  {icon:"🏗️", name:"Three-Tier Web App Deployment", category:"Core",
+   desc:"Provision and configure a three-tier web app (JBCS/EAP/Postgres) on RHEL 9, including adding hosts to IDM or AD.",
+   tags:["JBoss EAP","RHEL","IDM"], featured:false},
+  {icon:"🎫", name:"ServiceNow Catalog, Ticketing & CMDB", category:"Core",
+   desc:"SNOW catalog, ticket, and CMDB capability, plus workflows that trigger automation from an approved Change Request at a scheduled date/time.",
+   tags:["ServiceNow"], featured:false},
+  {icon:"💰", name:"Cloud Cost Control (VM Scheduling)", category:"Core",
+   desc:"VM and resource management for cost control in AWS and Azure, including turning off resources on the weekend.",
+   tags:["AWS","Azure"], featured:false},
+  {icon:"🩹", name:"Universal Patching", category:"Core",
+   desc:"Snapshot, pre-check, patch, post-check, and snapshot-removal workflow. Generates a report of packages and running services plus a Splunk dashboard.",
+   tags:["Splunk","RHEL"], featured:false},
+  {icon:"🛰️", name:"Lightspeed Install, Compliance & Remediation", category:"Core",
+   desc:"Red Hat Lightspeed installation, compliance scan, and remediation using console.redhat.com and Automation Orchestrator.",
+   tags:["Red Hat Lightspeed"], featured:false},
+  {icon:"🔄", name:"Closed-Loop ServiceNow Automation", category:"Core",
+   desc:"Full closed-loop automation with ServiceNow covering provisioning, de-provisioning, and patching.",
+   tags:["ServiceNow"], featured:true},
+  {icon:"🌐", name:"Network Automation (Cisco/Arista)", category:"Core",
+   desc:"Device backups and dynamic survey-based restore, traditional and resource-module config, config-as-code with webhooks, and resource updates on Cisco NX-OS, Cisco IOS-XE, and Arista EOS, with interface reporting.",
+   tags:["Cisco IOS-XE, NXOS, Arista EOS"], featured:false},
+  {icon:"⎈", name:"OpenShift Resource & App Deployment", category:"Core",
+   desc:"Create OpenShift resources such as namespaces and projects, and deploy a full web application (or Pacman), including services and routes.",
+   tags:["OpenShift"], featured:false},
+  {icon:"🔑", name:"External Vault Credentials", category:"Core",
+   desc:"Use credentials backed by CyberArk Conjur or HashiCorp Vault as an external vault.",
+   tags:["CyberArk Conjur","HashiCorp Vault"], featured:false},
+  {icon:"🛡️", name:"Compliance as Code (NIST/CIS/PCI)", category:"Core",
+   desc:"Enforce and report compliance for NIST, CIS, and PCI using OpenSCAP / Compliance as Code.",
+   tags:["RHEL"], featured:false},
+  {icon:"🚨", name:"Security Remediation Chain", category:"Core",
+   desc:"Integration from Snort to QRadar to receive logs and offenses, then make firewall changes on Palo Alto.",
+   tags:["Snort","QRadar","Palo Alto"], featured:false},
+  {icon:"👩‍💻", name:"Ansible Developer Environments", category:"Core",
+   desc:"Developer environments using VS Code, Code-Server, or OpenShift Dev Spaces, plus Ansible Lightspeed.",
+   tags:["OpenShift"], featured:false},
+  {icon:"📈", name:"Automation ROI Dashboard", category:"Core",
+   desc:"Dashboard for tracking automation return on investment.",
+   tags:[], featured:false},
+  {icon:"🧩", name:"Automation Adoption Portal", category:"Core",
+   desc:"Portal for expanding automation usage across the organization.",
+   tags:[], featured:false},
+  {icon:"🤖", name:"AIOps & AI + MCP", category:"Core",
+   desc:"AIOps and AI capabilities combined with MCP (Model Context Protocol).",
+   tags:[], featured:false},
+  {icon:"📏", name:"Policy Enforcement Guardrails", category:"Core",
+   desc:"Policy enforcement to limit automation activities.",
+   tags:[], featured:false},
+
+  // Event-Driven Ansible (Slide 3)
+  {icon:"⚡", name:"Monitoring Alert Auto-Remediation", category:"EDA",
+   desc:"Dynatrace, Datadog, and LogicMonitor alerts for high CPU usage and web service down, with automatic remediation plus a ServiceNow ticket and Mattermost notification.",
+   tags:["Dynatrace","Datadog","ServiceNow","Mattermost"], featured:false},
+  {icon:"🗂️", name:"File Integrity Auto-Remediation", category:"EDA",
+   desc:"Auditbeat-driven auto-remediation of file changes (e.g. a deleted website index.html), similar to Puppet's self-healing ability.",
+   tags:[], featured:false},
+  {icon:"📨", name:"Splunk Log Alerting", category:"EDA",
+   desc:"Splunk log forwarder that alerts on any logged issues, such as files being modified.",
+   tags:["Splunk"], featured:false},
+  {icon:"🩹", name:"CVE Auto-Remediation (Lightspeed)", category:"EDA",
+   desc:"Lightspeed alerts trigger auto-remediation of high-severity CVEs via Automation Orchestrator, including a ServiceNow ticket and Mattermost notification.",
+   tags:["Red Hat Lightspeed","ServiceNow","Mattermost"], featured:true},
+  {icon:"🚨", name:"Agent/SELinux Alert Remediation", category:"EDA",
+   desc:"AlertManager alerts for an agent being down or SELinux disabled, with automatic remediation.",
+   tags:["Prometheus/Alertmanager"], featured:false},
+  {icon:"🌐", name:"Network Interface Auto-Remediation", category:"EDA",
+   desc:"Remediation for interface changes on Arista EOS, Cisco IOS, and Cisco NX-OS.",
+   tags:["Cisco IOS-XE, NXOS, Arista EOS"], featured:false},
+  {icon:"🎫", name:"ServiceNow EDA Notification Service", category:"EDA",
+   desc:"Event-driven notification service that posts updates directly into ServiceNow.",
+   tags:["ServiceNow"], featured:false},
+
+  // Automation Orchestrator (Slide 4)
+  {icon:"🧠", name:"AIOps Root Cause Analysis", category:"AO",
+   desc:"AI-driven RCA for a downed web service that also recommends the exact playbook and Job Template to fix the issue, all driven through EDA.",
+   tags:[], featured:true},
+  {icon:"🩹", name:"Lightspeed CVE Remediation via EDA", category:"AO",
+   desc:"Automated remediation of CVEs using Lightspeed, driven through EDA.",
+   tags:["Red Hat Lightspeed"], featured:false},
+  {icon:"💾", name:"Disk Space Switch-Node Remediation", category:"AO",
+   desc:"Disk space utilization workflow that leverages a Switch node based on disk usage.",
+   tags:[], featured:false},
+  {icon:"🐤", name:"Lightwell Canary Deployment", category:"AO",
+   desc:"Canary deployment to production, including a NetScaler load balancer, as part of the Lightwell demo.",
+   tags:["NetScaler ADC"], featured:false},
+];
+
+const TECH = [
+  "Satellite","Azure","AWS","VMware","Terraform","ServiceNow","IDM","Active Directory",
+  "Windows","RHEL","Red Hat Lightspeed","Cisco IOS-XE, NXOS, Arista EOS","Splunk",
+  "Prometheus/Alertmanager","Grafana","Datadog","Dynatrace","Email server","F5",
+  "NetScaler ADC","OpenShift","JBoss EAP","CyberArk Conjur","HashiCorp Vault",
+  "Palo Alto","QRadar","Snort","Mattermost","Jenkins"
+];
+
+const CAT_LABELS = {Integration:"Integration", Core:"Core", EDA:"EDA", AO:"AO"};
+
+function render() {
+  // tech pills
+  document.getElementById("techPills").innerHTML =
+    TECH.map(t => `<span class="tech-pill">${t}</span>`).join("");
+
+  // featured
+  const featured = DEMOS.filter(d => d.featured);
+  document.getElementById("featuredGrid").innerHTML = featured.map(d => `
+    <div class="card">
+      <div class="icon">${d.icon}</div>
+      <div class="cat-row"><span class="badge ${d.category}">${CAT_LABELS[d.category]}</span></div>
+      <div class="title">${d.name}</div>
+      <div class="desc">${d.desc}</div>
+      <div class="tag-row">${d.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+    </div>
+  `).join("");
+
+  // filter counts
+  const counts = {all: DEMOS.length, Integration:0, Core:0, EDA:0, AO:0};
+  DEMOS.forEach(d => counts[d.category]++);
+  document.querySelectorAll(".pill").forEach(p => {
+    const f = p.dataset.filter;
+    p.textContent = p.textContent.replace(/\(\d+\)/, `(${counts[f]})`);
+  });
+
+  renderTable("all", "");
+}
+
+function renderTable(filter, query) {
+  const q = query.trim().toLowerCase();
+  const rows = DEMOS.filter(d => {
+    const matchesFilter = filter === "all" || d.category === filter;
+    const haystack = (d.name + " " + d.desc + " " + d.tags.join(" ")).toLowerCase();
+    const matchesQuery = q === "" || haystack.includes(q);
+    return matchesFilter && matchesQuery;
+  });
+
+  document.getElementById("catalogBody").innerHTML = rows.map(d => `
+    <tr>
+      <td>${d.icon}</td>
+      <td class="name-cell">${d.name}</td>
+      <td class="desc-cell">${d.desc}</td>
+      <td><span class="badge ${d.category}">${CAT_LABELS[d.category]}</span></td>
+      <td><div class="tag-row">${d.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div></td>
+    </tr>
+  `).join("");
+
+  document.getElementById("emptyState").style.display = rows.length === 0 ? "block" : "none";
+}
+
+let currentFilter = "all";
+
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("[data-filter]");
+  if (!target) return;
+  e.preventDefault();
+  currentFilter = target.dataset.filter;
+  document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.filter === currentFilter));
+  renderTable(currentFilter, document.getElementById("searchBox").value);
+});
+
+document.getElementById("searchBox").addEventListener("input", (e) => {
+  renderTable(currentFilter, e.target.value);
+});
+
+document.getElementById("modeToggle").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  document.getElementById("modeToggle").textContent =
+    document.body.classList.contains("light") ? "Dark mode" : "Light mode";
+});
+
+render();
+</script>
+
+</body>
+</html>
