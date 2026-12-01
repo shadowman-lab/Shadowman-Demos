@@ -270,7 +270,7 @@ const DEMOS = [
    desc:"VM and resource management for cost control in AWS and Azure, including turning off resources on the weekend.",
    tags:["AWS","Azure"], featured:false},
   {icon:"🩹", name:"Universal Patching", category:"Core",
-   desc:"Snapshot, pre-check, patch, post-check, and snapshot-removal workflow. Generates a report of packages and running services plus a Splunk dashboard.",
+   desc:"Snapshot, pre-check, patch, post-check, and snapshot-removal workflow for RHEL and Windows. Generates a report of packages updated plus a Splunk dashboard.",
    tags:["RHEL","Windows","Splunk","VMware","Azure","AWS","OpenShift Virt","ServiceNow"], featured:true},
   {icon:"🛰️", name:"Lightspeed Install, Compliance & Remediation", category:"Core",
    desc:"Red Hat Lightspeed installation, compliance scan, and remediation using console.redhat.com and Automation Orchestrator.",
@@ -291,7 +291,7 @@ const DEMOS = [
    desc:"Enforce and report compliance for NIST, CIS, and PCI using OpenSCAP / Compliance as Code.",
    tags:["RHEL"], featured:false},
   {icon:"🚨", name:"Security Remediation Chain", category:"Core",
-   desc:"Integration from Snort to QRadar to receive logs and offenses, then make firewall changes on Palo Alto.",
+   desc:"Integration from Snort to QRadar to receive logs and offenses, then make firewall changes on Palo Alto to block the attack",
    tags:["Snort","QRadar","Palo Alto"], featured:false},
   {icon:"👩‍💻", name:"Ansible Developer Environments", category:"Core",
    desc:"Developer environments using VS Code, Code-Server, or OpenShift Dev Spaces, plus Ansible Lightspeed.",
@@ -308,6 +308,9 @@ const DEMOS = [
   {icon:"📏", name:"Policy Enforcement Guardrails", category:"Core",
    desc:"Policy enforcement to limit automation activities.",
    tags:["OPA"], featured:false},
+  {icon:"🧱", name:"Satellite Automation", category:"Core",
+   desc:"Integration with Satellite to update and promote Content Views.",
+   tags:["Satellite"], featured:false},
 
   // Event-Driven Ansible (Slide 3)
   {icon:"⚡", name:"Monitoring Alert Auto-Remediation", category:"EDA",
@@ -331,6 +334,9 @@ const DEMOS = [
   {icon:"🎫", name:"ServiceNow EDA Notification Service", category:"EDA",
    desc:"Event-driven notification service that posts updates directly into ServiceNow.",
    tags:["ServiceNow"], featured:false},
+  {icon:"🧠", name:"AIOps Root Cause Analysis", category:"EDA",
+   desc:"AI-driven RCA for a downed web service. Can create a playbook using code assistant, or MCP to find an existing playbook all driven through EDA.",
+   tags:["OCP AI","RHEL","MCP"], featured:true},
 
   // Automation Orchestrator (Slide 4)
   {icon:"🧠", name:"AIOps Root Cause Analysis", category:"AO",
@@ -349,8 +355,8 @@ const DEMOS = [
 
 const TECH = [
   "Satellite","Azure","AWS","VMware","OpenShift Virt","Terraform CLI","Terraform Cloud","ServiceNow","IDM","Active Directory",
-  "Windows","RHEL","Red Hat Lightspeed","Cisco IOS-XE", "Cisco NXOS", "Arista EOS","Splunk",
-  "Prometheus/Alertmanager","Grafana","ELK Stack","Datadog","Dynatrace","LogicMonitor","Email server","F5",
+  "Windows","RHEL","Red Hat Lightspeed","Lightwell","Cisco IOS-XE", "Cisco NXOS", "Arista EOS","Splunk",
+  "Prometheus","Alertmanager","Grafana","ELK Stack","Datadog","Dynatrace","LogicMonitor","Webmail - Email server","F5",
   "NetScaler ADC","OpenShift","DevSpaces","Developer Hub","JBoss EAP","CyberArk Conjur","HashiCorp Vault",
   "Palo Alto","QRadar","Snort","Mattermost","Jenkins","Nexus","Dependency-Track"
 ];
