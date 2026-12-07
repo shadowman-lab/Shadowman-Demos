@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDA Demo Lane: SSA Guide — Shadowman Demos</title>
+<style>
+  :root {
+    --bg: #15171c;
+    --bg-elevated: #1c1f27;
+    --bg-hover: #242833;
+    --border: #2d313c;
+    --text: #e7e9ee;
+    --text-muted: #9aa1b0;
+    --accent: #ee0000;
+    --accent-soft: rgba(238,0,0,0.15);
+    --pill-bg: #262a34;
+    --tag-bg: #2a2e3a;
+    --tag-text: #c3c8d4;
+    --warn-bg: rgba(245,158,11,0.12);
+    --warn-border: #f59e0b;
+    --radius: 10px;
+  }
+  body.light {
+    --bg: #f7f7f9;
+    --bg-elevated: #ffffff;
+    --bg-hover: #f0f1f4;
+    --border: #e2e4ea;
+    --text: #1a1c22;
+    --text-muted: #5b6270;
+    --pill-bg: #eceef2;
+    --tag-bg: #eceef2;
+    --tag-text: #3a3f4b;
+    --warn-bg: rgba(245,158,11,0.1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: inherit; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--tag-bg); color: var(--tag-text);
+    padding: 0.1rem 0.4rem; border-radius: 5px; font-size: 0.88em;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .topbar .brand {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-weight: 700; font-size: 1.05rem; text-decoration: none;
+  }
+  .topbar .brand .logo { font-size: 1.3rem; }
+  .topbar .brand .sub { color: var(--text-muted); font-weight: 400; font-size: 0.85rem; }
+  .topbar .back-link {
+    font-size: 0.85rem; color: var(--text-muted); text-decoration: none;
+    padding: 0.4rem 0.8rem; border-radius: 999px; border: 1px solid var(--border);
+  }
+  .topbar .back-link:hover { background: var(--bg-hover); }
+  .mode-toggle {
+    background: var(--pill-bg); border: 1px solid var(--border); color: var(--text);
+    padding: 0.4rem 0.8rem; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
+    margin-left: 0.6rem;
+  }
+  .topbar-right { display: flex; align-items: center; }
+  .shell { display: flex; min-height: calc(100vh - 54px); }
+  .sidebar {
+    width: 250px; flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 1.25rem 1rem;
+    background: var(--bg-elevated);
+    position: sticky; top: 54px; align-self: flex-start;
+    max-height: calc(100vh - 54px); overflow-y: auto;
+  }
+  .sidebar h4 {
+    text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.08em;
+    color: var(--text-muted); margin: 1.1rem 0 0.5rem;
+  }
+  .sidebar h4:first-child { margin-top: 0; }
+  .sidebar a.nav-link {
+    display: block; padding: 0.35rem 0.5rem; border-radius: 6px;
+    text-decoration: none; color: var(--text); font-size: 0.88rem;
+  }
+  .sidebar a.nav-link:hover { background: var(--bg-hover); }
+  .main { flex: 1; padding: 1.5rem 2.5rem 4rem; max-width: 880px; }
+  .page-title { font-size: 1.8rem; margin: 0 0 0.2rem; }
+  .byline { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 1.75rem; }
+  article h2 {
+    font-size: 1.25rem; margin: 2.2rem 0 0.8rem;
+    padding-top: 0.6rem; border-top: 1px solid var(--border);
+  }
+  article h2:first-of-type { border-top: none; padding-top: 0; margin-top: 0.5rem; }
+  article h3 { font-size: 1.02rem; margin: 1.4rem 0 0.5rem; color: var(--text); }
+  article p { line-height: 1.6; margin: 0 0 0.9rem; }
+  article ul, article ol { line-height: 1.6; margin: 0 0 1rem; padding-left: 1.4rem; }
+  article li { margin-bottom: 0.35rem; }
+  .lede { color: var(--text-muted); font-size: 0.95rem; }
+  .hostname {
+    display: inline-block; background: var(--tag-bg); color: var(--tag-text);
+    padding: 0.5rem 0.8rem; border-radius: 8px; font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.92rem; margin: 0.4rem 0 1rem;
+  }
+  table.guide {
+    width: 100%; border-collapse: collapse; margin: 0 0 1.5rem;
+    font-size: 0.88rem;
+  }
+  table.guide th {
+    text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+  table.guide td {
+    padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--border);
+    vertical-align: top; line-height: 1.45;
+  }
+  table.guide tr:hover td { background: var(--bg-hover); }
+  .callout {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: var(--radius); padding: 1rem 1.2rem; margin: 1rem 0 1.5rem;
+  }
+  .callout.warn { border-left-color: var(--warn-border); background: var(--warn-bg); }
+  .callout strong.label {
+    display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-muted); margin-bottom: 0.4rem;
+  }
+  .callout ul { margin-bottom: 0; }
+  .flow-card {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem 1.2rem; margin: 0 0 1rem;
+  }
+  .flow-card h3 { margin-top: 0; display: flex; align-items: center; gap: 0.5rem; }
+  .flow-tag {
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.78rem;
+    background: var(--tag-bg); color: var(--tag-text); padding: 0.1rem 0.5rem; border-radius: 999px;
+  }
+  .footer-credit { margin-top: 2.5rem; font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { padding: 1.25rem 1.25rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo">🧑‍🚀</span> Shadowman Demos <span class="sub">by Alex Dworjan</span>
+  </a>
+  <div class="topbar-right">
+    <a class="back-link" href="index.html">&larr; Back to catalog</a>
+    <button class="mode-toggle" id="modeToggle">Light mode</button>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <a class="nav-link" href="#what-it-is">What the EDA demo lane is</a>
+    <a class="nav-link" href="#at-a-glance">At a glance</a>
+    <a class="nav-link" href="#ordering">Ordering a build</a>
+    <a class="nav-link" href="#flows">The demo flows</a>
+    <a class="nav-link" href="#agents">Monitoring agents</a>
+    <a class="nav-link" href="#host-name">Demo date and host name</a>
+    <a class="nav-link" href="#teardown">Teardown</a>
+    <a class="nav-link" href="#gotchas">Gotchas</a>
+    <a class="nav-link" href="#roadmap">Roadmap</a>
+
+    <h4>Reference</h4>
+    <a class="nav-link" href="#" onclick="return false;" style="cursor:default;">Repo: shadowman-lab/Ansible-EDA-Demo-Lane</a>
+  </aside>
+
+  <main class="main">
+    <h1 class="page-title">EDA Demo Lane: SSA Guide</h1>
+    <p class="byline">Dec 7, 2026 · @Someone</p>
+
+    <article>
+
+      <h2 id="what-it-is">What the EDA demo lane is</h2>
+      <p>The EDA demo lane gives each SSA a dedicated Linux host on shadowman (<code>aap.shadowman.dev</code>) for one Event-Driven Ansible demo. You order the host, break it, and the monitoring tool's alert makes Event-Driven Ansible start the matching AAP remediation. The host is removed at 6:00&nbsp;AM Eastern the morning after your demo date.</p>
+
+      <p><strong>Why it exists.</strong> The shared shadowman hosts (<code>datadog.shadowman.dev</code> and the shared Dynatrace hosts) serve everyone. When two SSAs break the same host at the same time, each demo shows the other person's remediation. A demo lane host has your user name in its host name, and only you (or a demo lane admin) can break it.</p>
+
+      <p><strong>Why use it.</strong></p>
+      <ul>
+        <li>Your demo runs on a host nobody else touches, so the alert and the AAP jobs on screen are yours.</li>
+        <li>You choose the monitoring tool (Datadog or Dynatrace) to match the customer's tool.</li>
+        <li>You choose the demo flow: classic Event-Driven Ansible, Red Hat Ansible Lightspeed (AI), AI with MCP, automation orchestrator, or ServiceNow log gathering.</li>
+        <li>You can rehearse on the host any day before the demo; nothing needs cleaning up afterward.</li>
+      </ul>
+
+      <p><strong>How it works, in one line.</strong> Build workflow &rarr; monitoring agent on the host &rarr; you break the host &rarr; Datadog monitor or Dynatrace problem &rarr; event stream &rarr; rulebook activation &rarr; AAP workflow or automation orchestrator flow fixes the host.</p>
+
+      <p>The code is in <code>shadowman-lab/Ansible-EDA-Demo-Lane</code>. The AAP objects have the "EDA Demo" prefix.</p>
+
+      <p><strong>Order a host:</strong> <em>AAP EDA Demo Host Build</em> in the ServiceNow Service Catalog.</p>
+
+      <h2 id="at-a-glance">At a glance</h2>
+      <p class="lede">Every flow works with both Datadog and Dynatrace. Three job templates break a host. The flow in the host name decides which remediation runs.</p>
+
+      <h3>Break job templates</h3>
+      <table class="guide">
+        <thead><tr><th>Break job template</th><th>What it does to the host</th><th>Flows that use it</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>EDA Demo - Break HTTPD</code></td>
+            <td><strong>classic:</strong> stops httpd.<br><strong>ai, aimcp and ao:</strong> adds a bad line to httpd.conf, so httpd fails to start.</td>
+            <td>classic, ai, aimcp, ao</td>
+          </tr>
+          <tr>
+            <td><code>EDA Demo - Cause High CPU for 300 seconds</code></td>
+            <td>Runs one busy process per vCPU for 5 minutes</td>
+            <td>All five flows</td>
+          </tr>
+          <tr>
+            <td><code>EDA Demo - Simulate Full var log</code></td>
+            <td>Fills <code>/</code> to 85% or 97% with a large old file under <code>/var/log</code></td>
+            <td>ao</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>What each break starts</h3>
+      <table class="guide">
+        <thead><tr><th>Flow</th><th>Break job template</th><th>What Event-Driven Ansible starts</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2">classic</td><td><code>EDA Demo - Break HTTPD</code></td><td>Workflow <em>Automated Response Web Server EDA</em> restarts and verifies httpd</td></tr>
+          <tr><td><code>EDA Demo - Cause High CPU for 300 seconds</code></td><td>Workflow <em>Automated Response High CPU EDA</em> adds one CPU to the VM</td></tr>
+
+          <tr><td rowspan="2">ai</td><td><code>EDA Demo - Break HTTPD</code></td><td>Workflow <em>Ansible AI Response</em> reads the log and uses Red Hat Ansible Lightspeed to write the fix (currently fails; see Gotchas)</td></tr>
+          <tr><td><code>EDA Demo - Cause High CPU for 300 seconds</code></td><td>Workflow <em>Ansible AI Enrichment CPU</em></td></tr>
+
+          <tr><td rowspan="2">aimcp</td><td><code>EDA Demo - Break HTTPD</code></td><td>Workflow <em>Ansible AI Enrichment with MCP</em>, which waits for an approval</td></tr>
+          <tr><td><code>EDA Demo - Cause High CPU for 300 seconds</code></td><td>Workflow <em>Ansible AI Enrichment CPU</em></td></tr>
+
+          <tr><td rowspan="3">ao</td><td><code>EDA Demo - Break HTTPD</code></td><td>Job template <em>EDA Automated Response Automation Orchestrator</em> sends the event to automation orchestrator flow "EDA Trigger", which waits for an approval</td></tr>
+          <tr><td><code>EDA Demo - Cause High CPU for 300 seconds</code></td><td>Workflow <em>Ansible AI Enrichment CPU</em></td></tr>
+          <tr><td><code>EDA Demo - Simulate Full var log</code></td><td>Job template <em>EDA Automated Response Automation Orchestrator</em> sends the event to automation orchestrator flow "Disk Utilization": 85% cleans the disk, 97% expands storage</td></tr>
+
+          <tr><td>snowlogs</td><td><code>EDA Demo - Cause High CPU for 300 seconds</code></td><td>Workflow <em>Automated Response High CPU Logs</em> opens a ServiceNow ticket with the host's logs, adds a CPU and updates the ticket</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="ordering">Ordering a build</h2>
+      <p>Order a host the day before your demo, or earlier, so you can rehearse. You can order from ServiceNow or from AAP; both start the AAP workflow <em>"EDA Demo Host Build"</em>.</p>
+
+      <p><strong>From ServiceNow (ven07619):</strong> Service Catalog &rarr; Ansible Multi-Cloud &rarr; "AAP EDA Demo Host Build". ServiceNow fills in your email address from the request.</p>
+      <p>The catalog item's description links to this guide. The AAP survey can't hold a link, because AAP refuses HTML in survey text and shows Markdown as plain text.</p>
+
+      <p><strong>From AAP:</strong> Templates &rarr; "EDA Demo Host Build" &rarr; Launch template.</p>
+
+      <table class="guide">
+        <thead><tr><th>Survey question</th><th>What to enter</th></tr></thead>
+        <tbody>
+          <tr><td>Demo flow</td><td><code>ao</code>, <code>classic</code>, <code>ai</code>, <code>aimcp</code> or <code>snowlogs</code></td></tr>
+          <tr><td>Monitoring tool</td><td><code>datadog</code> (default) or <code>dynatrace</code></td></tr>
+          <tr><td>Demo date (YYYY-MM-DD)</td><td>The day of the demo. It sets the date in the host name and the teardown time.</td></tr>
+          <tr><td>Owner email</td><td>Your email address. The part before the @ becomes the user name in the host name.</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>What the build workflow does, in order:</strong></p>
+      <ol>
+        <li>Works out the host name and checks the inputs and the free datastore space (job "plan").</li>
+        <li>Builds the VM through workflow "Multi Hypervisor Create and Config VM".</li>
+        <li>Checks that the new host is in the Shadowman Production inventory, then turns on CPU hot-add, which powers the VM off and on once (about 20 seconds). The classic CPU fix needs hot-add to add a CPU to a running VM.</li>
+        <li>Installs the monitoring agent (job template "EDA Demo Host Install Monitoring Agent").</li>
+        <li>Adds the host to the host drop-down on the three "EDA Demo" break job templates.</li>
+        <li>Creates a one-time schedule, "Teardown &lt;host name&gt;", on workflow "EDA Demo Host Teardown".</li>
+      </ol>
+
+      <h2 id="flows">The demo flows</h2>
+      <p>Each flow tells a different story. Choose the one that matches what the customer wants to see, and run each break from AAP with your host picked in the drop-down.</p>
+
+      <div class="flow-card">
+        <h3>classic</h3>
+        <p><strong>What it shows:</strong> a monitoring alert starts a fixed AAP workflow with no AI. This is the simplest Event-Driven Ansible story: detect, then remediate.</p>
+        <p><strong>How to run it:</strong> run "EDA Demo - Break HTTPD" and show the web server stop, the alert, and "Automated Response Web Server EDA" restarting httpd. For CPU, run "EDA Demo - Cause High CPU for 300 seconds" and show "Automated Response High CPU EDA" adding a CPU in vCenter.</p>
+      </div>
+
+      <div class="flow-card">
+        <h3>ai</h3>
+        <p><strong>What it shows:</strong> AAP gathers the failure's logs and asks Red Hat Ansible Lightspeed to write a playbook that fixes the host.</p>
+        <p><strong>How to run it:</strong> run "EDA Demo - Break HTTPD" and follow "Ansible AI Response" in AAP. Check the Gotchas section first: the Lightspeed step currently fails.</p>
+      </div>
+
+      <div class="flow-card">
+        <h3>aimcp</h3>
+        <p><strong>What it shows:</strong> the AI analysis uses MCP (Model Context Protocol, a standard way for an AI model to call tools) to read the host's state, and a person approves the fix before AAP runs it.</p>
+        <p><strong>How to run it:</strong> run "EDA Demo - Break HTTPD", then approve the request in AAP under Workflow Approvals when "Ansible AI Enrichment with MCP" reaches it.</p>
+      </div>
+
+      <div class="flow-card">
+        <h3>ao</h3>
+        <p><strong>What it shows:</strong> automation orchestrator receives the event, uses an AI step to decide what to do, asks for a human approval, and calls AAP job templates. The disk break also shows a branch decision: the flow picks cleanup or expansion from how full the disk is.</p>
+        <p><strong>How to run it:</strong></p>
+        <ul>
+          <li>Web server: run "EDA Demo - Break HTTPD", open the automation orchestrator run of the "EDA Trigger" flow, and approve it.</li>
+          <li>Disk: run "EDA Demo - Simulate Full var log" with 85 to show cleanup, or 97 to show storage expansion. Follow the "Disk Utilization" run in automation orchestrator.</li>
+        </ul>
+      </div>
+
+      <div class="flow-card">
+        <h3>snowlogs</h3>
+        <p><strong>What it shows:</strong> AAP collects the host's logs into a ServiceNow incident, fixes the problem, and updates the incident, so the ITSM record is complete without anyone typing in it.</p>
+        <p><strong>How to run it:</strong> run "EDA Demo - Cause High CPU for 300 seconds", then show the ServiceNow incident and "Automated Response High CPU Logs" in AAP.</p>
+      </div>
+
+      <h2 id="agents">Monitoring agents</h2>
+      <p>The build installs one agent, chosen by the last part of the host name. Demo lane hosts carry their own tag, so their alerts go to a separate event stream and never start the shared shadowman automation.</p>
+
+      <table class="guide">
+        <thead><tr><th></th><th>Datadog</th><th>Dynatrace</th></tr></thead>
+        <tbody>
+          <tr><td>Agent</td><td>Datadog Agent</td><td>Dynatrace OneAgent, in host group shadowman</td></tr>
+          <tr><td>Tag on the host</td><td><code>env:shadowman_v2</code></td><td><code>shadowman_v2</code> (Dynatrace shows it as <code>[Environment]shadowman_v2</code>)</td></tr>
+          <tr><td>What raises the alert</td><td>Monitors "Web Server is Down_v2" and "CPU Load is high_v2", plus the disk monitors</td><td>Built-in problems for CPU saturation and httpd process count, plus the metric event "EDA demo lane: disk above 80% on hosts tagged shadowman_v2"</td></tr>
+          <tr><td>How the alert reaches AAP</td><td>Webhook <code>EDA_Webhook_v2</code></td><td>Dynatrace workflow "Shadowman EDA Workflow V2"</td></tr>
+          <tr><td>AAP event stream</td><td><code>Datadog_v2</code></td><td><code>Dynatrace_v2</code></td></tr>
+          <tr><td>Rulebook</td><td><code>rulebooks/datadog_v2.yml</code></td><td><code>rulebooks/dynatrace_v2.yml</code></td></tr>
+        </tbody>
+      </table>
+
+      <p>Teardown removes the agent before the VM is deleted, so a deleted demo host doesn't raise a "host not reporting" or "host unavailable" alert.</p>
+
+      <h2 id="host-name">Demo date and host name</h2>
+      <p>The host name records who owns the host, the demo date, the flow and the monitoring tool:</p>
+      <div class="hostname">&lt;user&gt;-&lt;MMDD&gt;-&lt;flow&gt;-&lt;tool&gt;.shadowman.dev</div>
+      <p>For example, <code>mbredeme-1208-ao-dynatrace.shadowman.dev</code> is Michael's <code>ao</code> demo with Dynatrace on December 8.</p>
+      <ul>
+        <li><strong>user</strong> is the part of your email address before the @, with anything other than letters and digits removed. The break job templates compare it to your AAP user name, so only you or a demo lane admin (<code>mbredeme</code>, <code>adworjan</code>) can break the host.</li>
+        <li><strong>MMDD</strong> is the month and day of the demo date you entered.</li>
+        <li><strong>flow</strong> decides which rulebook rule handles the host's alerts, so a host built for one flow can't run another flow's demo.</li>
+        <li><strong>tool</strong> decides which agent the build installs.</li>
+      </ul>
+      <p>Hyphens are used instead of underscores because underscores aren't valid in DNS host names. The demo date has no lower limit on rehearsals: you can break your host as often as you like on any day before the teardown.</p>
+
+      <h2 id="teardown">Teardown</h2>
+      <p>Every demo host is removed at 6:00&nbsp;AM Eastern the morning after its demo date, with nothing for you to do. The build creates a one-time AAP schedule named "Teardown &lt;host name&gt;" on workflow "EDA Demo Host Teardown".</p>
+      <p><strong>The teardown workflow:</strong></p>
+      <ol>
+        <li>Removes the Datadog Agent or Dynatrace OneAgent, so the monitoring tool doesn't raise an alert when the host disappears.</li>
+        <li>Removes the host from the drop-down on the three "EDA Demo" break job templates.</li>
+        <li>Deletes the VM.</li>
+      </ol>
+      <p>To keep a host longer, ask a demo lane admin to change the date on its "Teardown &lt;host name&gt;" schedule in AAP (Schedules). To remove a host early, a demo lane admin can launch "EDA Demo Host Teardown" with the host name.</p>
+
+      <h2 id="gotchas">Gotchas</h2>
+      <p class="lede">Read these before a customer demo.</p>
+      <div class="callout warn">
+        <strong class="label">Known issues</strong>
+        <ul>
+          <li><strong>Dynatrace:</strong> wait 5 minutes after the build finishes before you break the host. Dynatrace needs about 5 minutes to attach the <code>shadowman_v2</code> tag to a new host's problems. A problem raised earlier has no tag, so Dynatrace doesn't send it to AAP and nothing happens on screen.</li>
+          <li><strong>Dynatrace disk alerts take about 6 minutes.</strong> The metric event waits for 3 of 5 one-minute readings above 80%. Run "EDA Demo - Simulate Full var log" before you start talking, not at the moment you want the alert.</li>
+          <li><strong>The disk fill level picks the branch.</strong> 85 shows cleanup. 97 shows storage expansion, which adds disk to the VM. The 97 branch hasn't been tested on a Dynatrace host yet.</li>
+          <li><strong>The ai flow's web server fix currently fails.</strong> "Ansible AI Response" stops at job template 1061, Lightspeed Playbook Generation, because the Lightspeed API returns HTTP 204 with no content. This affects Datadog and Dynatrace hosts. Use the aimcp or ao flow for an AI web server demo until it's fixed.</li>
+          <li><strong>Answer approvals quickly.</strong> The aimcp and ao flows wait for a person to approve. ansible-rulebook runs one action at a time per ruleset, so while one approval waits, later alerts on the same rulebook activation also wait, including other SSAs' alerts. Approve or deny soon after the request appears.</li>
+          <li><strong>Only the owner can break a host.</strong> The break job templates refuse a host whose user name doesn't match your AAP user name, unless you're a demo lane admin.</li>
+          <li><strong>The build restarts the VM once.</strong> Turning on CPU hot-add powers the VM off and on (about 20 seconds) during the build. Don't start anything on the host until the build workflow finishes.</li>
+          <li><strong>Linux only.</strong> Windows demo hosts aren't available yet.</li>
+          <li><strong>AAP surveys can't hold links.</strong> AAP refuses HTML in survey text and shows Markdown as typed, so the link to this repository is in the ServiceNow catalog item description instead.</li>
+        </ul>
+      </div>
+
+      <h2 id="roadmap">Roadmap</h2>
+      <p>Datadog and Dynatrace Linux hosts support all five flows today. The remaining work, in order:</p>
+      <table class="guide">
+        <thead><tr><th>Order</th><th>Item</th><th>Owner</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Fix the Lightspeed step in "Ansible AI Response" (job template 1061 gets HTTP 204), so the ai web server demo completes</td><td>Alex Dworjan</td></tr>
+          <tr><td>2</td><td>Stop job template 1061 from printing the Lightspeed token in its output (<code>no_log</code> on that task) and rotate the token</td><td>Alex Dworjan</td></tr>
+          <tr><td>3</td><td>Test the 97% disk fill (storage expansion branch) on a Dynatrace host</td><td>Michael Bredemeier</td></tr>
+          <tr><td>4</td><td>Announce the demo lane to the SSAs, with a link to this guide</td><td>Michael Bredemeier and Alex Dworjan</td></tr>
+          <tr><td>5</td><td>Windows demo hosts with Dynatrace (IIS web server break)</td><td>Michael Bredemeier</td></tr>
+        </tbody>
+      </table>
+      <p>Adding a flow or a tool follows one rule: the flow goes into <code>vars/demo_lane.yml</code> only after its rulebook rules exist and pass a test.</p>
+
+    </article>
+
+    <div class="footer-credit">EDA Demo Lane · shadowman-lab/Ansible-EDA-Demo-Lane</div>
+  </main>
+</div>
+
+<script>
+document.getElementById("modeToggle").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  document.getElementById("modeToggle").textContent =
+    document.body.classList.contains("light") ? "Dark mode" : "Light mode";
+});
+</script>
+
+</body>
+</html>
