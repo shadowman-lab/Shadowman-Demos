@@ -41,6 +41,30 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   a { color: inherit; }
+  article a, .footer-credit a, .sidebar a[target="_blank"] {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 2px;
+    font-weight: 600;
+  }
+  article a:hover, .footer-credit a:hover, .sidebar a[target="_blank"]:hover {
+    color: #ff5252;
+    text-decoration-color: #ff5252;
+  }
+  article a[target="_blank"]::after,
+  .footer-credit a[target="_blank"]::after,
+  .sidebar a[target="_blank"]::after {
+    content: " ↗";
+    font-weight: 400;
+    text-decoration: none;
+  }
+  a[target="_blank"] code {
+    color: var(--accent); background: var(--accent-soft);
+  }
+  a[target="_blank"]:hover code {
+    color: #ff5252;
+  }
   code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     background: var(--tag-bg); color: var(--tag-text);
@@ -173,7 +197,7 @@
     <a class="nav-link" href="#roadmap">Roadmap</a>
 
     <h4>Reference</h4>
-    <a class="nav-link" href="#" onclick="return false;" style="cursor:default;">Repo: shadowman-lab/Ansible-EDA-Demo-Lane</a>
+    <a class="nav-link" href="https://github.com/shadowman-lab/Ansible-EDA-Demo-Lane" target="_blank" rel="noopener">Repo: shadowman-lab/Ansible-EDA-Demo-Lane</a>
   </aside>
 
   <main class="main">
@@ -197,9 +221,9 @@
 
       <p><strong>How it works, in one line.</strong> Build workflow &rarr; monitoring agent on the host &rarr; you break the host &rarr; Datadog monitor or Dynatrace problem &rarr; event stream &rarr; rulebook activation &rarr; AAP workflow or automation orchestrator flow fixes the host.</p>
 
-      <p>The code is in <code>shadowman-lab/Ansible-EDA-Demo-Lane</code>. The AAP objects have the "EDA Demo" prefix.</p>
+      <p>The code is in <a href="https://github.com/shadowman-lab/Ansible-EDA-Demo-Lane" target="_blank" rel="noopener"><code>shadowman-lab/Ansible-EDA-Demo-Lane</code></a>. The AAP objects have the "EDA Demo" prefix.</p>
 
-      <p><strong>Order a host:</strong> <em>AAP EDA Demo Host Build</em> in the ServiceNow Service Catalog.</p>
+      <p><strong>Order a host:</strong> <a href="https://ven07619.service-now.com/now/nav/ui/classic/params/target/com.glideapp.servicecatalog_cat_item_view.do%3Fv%3D1%26sysparm_id%3D5ae0a5be93dc9fd03a7eb4f86cba106c%26sysparm_link_parent%3Def0c201387c89510223421b7dabb3519%26sysparm_catalog%3De0d08b13c3330100c8b837659bba8fb4%26sysparm_catalog_view%3Dcatalog_default" target="_blank" rel="noopener"><em>AAP EDA Demo Host Build</em></a> in the ServiceNow Service Catalog.</p>
 
       <h2 id="at-a-glance">At a glance</h2>
       <p class="lede">Every flow works with both Datadog and Dynatrace. Three job templates break a host. The flow in the host name decides which remediation runs.</p>
@@ -209,17 +233,17 @@
         <thead><tr><th>Break job template</th><th>What it does to the host</th><th>Flows that use it</th></tr></thead>
         <tbody>
           <tr>
-            <td><code>EDA Demo - Break HTTPD</code></td>
+            <td><a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a></td>
             <td><strong>classic:</strong> stops httpd.<br><strong>ai, aimcp and ao:</strong> adds a bad line to httpd.conf, so httpd fails to start.</td>
             <td>classic, ai, aimcp, ao</td>
           </tr>
           <tr>
-            <td><code>EDA Demo - Cause High CPU for 300 seconds</code></td>
+            <td><a href="https://aap.shadowman.dev/execution/templates/job-template/1535/details" target="_blank" rel="noopener"><code>EDA Demo - Cause High CPU for 300 seconds</code></a></td>
             <td>Runs one busy process per vCPU for 5 minutes</td>
             <td>All five flows</td>
           </tr>
           <tr>
-            <td><code>EDA Demo - Simulate Full var log</code></td>
+            <td><a href="https://aap.shadowman.dev/execution/templates/job-template/1557/details" target="_blank" rel="noopener"><code>EDA Demo - Simulate Full var log</code></a></td>
             <td>Fills <code>/</code> to 85% or 97% with a large old file under <code>/var/log</code></td>
             <td>ao</td>
           </tr>
@@ -230,30 +254,30 @@
       <table class="guide">
         <thead><tr><th>Flow</th><th>Break job template</th><th>What Event-Driven Ansible starts</th></tr></thead>
         <tbody>
-          <tr><td rowspan="2">classic</td><td><code>EDA Demo - Break HTTPD</code></td><td>Workflow <em>Automated Response Web Server EDA</em> restarts and verifies httpd</td></tr>
-          <tr><td><code>EDA Demo - Cause High CPU for 300 seconds</code></td><td>Workflow <em>Automated Response High CPU EDA</em> adds one CPU to the VM</td></tr>
+          <tr><td rowspan="2">classic</td><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/845/details" target="_blank" rel="noopener"><em>Automated Response Web Server EDA</em></a> restarts and verifies httpd</td></tr>
+          <tr><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1535/details" target="_blank" rel="noopener"><code>EDA Demo - Cause High CPU for 300 seconds</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/844/details" target="_blank" rel="noopener"><em>Automated Response High CPU EDA</em></a> adds one CPU to the VM</td></tr>
 
-          <tr><td rowspan="2">ai</td><td><code>EDA Demo - Break HTTPD</code></td><td>Workflow <em>Ansible AI Response</em> reads the log and uses Red Hat Ansible Lightspeed to write the fix (currently fails; see Gotchas)</td></tr>
-          <tr><td><code>EDA Demo - Cause High CPU for 300 seconds</code></td><td>Workflow <em>Ansible AI Enrichment CPU</em></td></tr>
+          <tr><td rowspan="2">ai</td><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1063/details" target="_blank" rel="noopener"><em>Ansible AI Response</em></a> reads the log and uses Red Hat Ansible Lightspeed to write the fix (currently fails; see Gotchas)</td></tr>
+          <tr><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1535/details" target="_blank" rel="noopener"><code>EDA Demo - Cause High CPU for 300 seconds</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1144/details" target="_blank" rel="noopener"><em>Ansible AI Enrichment CPU</em></a></td></tr>
 
-          <tr><td rowspan="2">aimcp</td><td><code>EDA Demo - Break HTTPD</code></td><td>Workflow <em>Ansible AI Enrichment with MCP</em>, which waits for an approval</td></tr>
-          <tr><td><code>EDA Demo - Cause High CPU for 300 seconds</code></td><td>Workflow <em>Ansible AI Enrichment CPU</em></td></tr>
+          <tr><td rowspan="2">aimcp</td><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1342/details" target="_blank" rel="noopener"><em>Ansible AI Enrichment with MCP</em></a>, which waits for an approval</td></tr>
+          <tr><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1535/details" target="_blank" rel="noopener"><code>EDA Demo - Cause High CPU for 300 seconds</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1144/details" target="_blank" rel="noopener"><em>Ansible AI Enrichment CPU</em></a></td></tr>
 
-          <tr><td rowspan="3">ao</td><td><code>EDA Demo - Break HTTPD</code></td><td>Job template <em>EDA Automated Response Automation Orchestrator</em> sends the event to automation orchestrator flow "EDA Trigger", which waits for an approval</td></tr>
-          <tr><td><code>EDA Demo - Cause High CPU for 300 seconds</code></td><td>Workflow <em>Ansible AI Enrichment CPU</em></td></tr>
-          <tr><td><code>EDA Demo - Simulate Full var log</code></td><td>Job template <em>EDA Automated Response Automation Orchestrator</em> sends the event to automation orchestrator flow "Disk Utilization": 85% cleans the disk, 97% expands storage</td></tr>
+          <tr><td rowspan="3">ao</td><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a></td><td>Job template <a href="https://aap.shadowman.dev/execution/templates/job-template/1443/details" target="_blank" rel="noopener"><em>EDA Automated Response Automation Orchestrator</em></a> sends the event to automation orchestrator flow "EDA Trigger", which waits for an approval</td></tr>
+          <tr><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1535/details" target="_blank" rel="noopener"><code>EDA Demo - Cause High CPU for 300 seconds</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1144/details" target="_blank" rel="noopener"><em>Ansible AI Enrichment CPU</em></a></td></tr>
+          <tr><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1557/details" target="_blank" rel="noopener"><code>EDA Demo - Simulate Full var log</code></a></td><td>Job template <a href="https://aap.shadowman.dev/execution/templates/job-template/1443/details" target="_blank" rel="noopener"><em>EDA Automated Response Automation Orchestrator</em></a> sends the event to automation orchestrator flow "Disk Utilization": 85% cleans the disk, 97% expands storage</td></tr>
 
-          <tr><td>snowlogs</td><td><code>EDA Demo - Cause High CPU for 300 seconds</code></td><td>Workflow <em>Automated Response High CPU Logs</em> opens a ServiceNow ticket with the host's logs, adds a CPU and updates the ticket</td></tr>
+          <tr><td>snowlogs</td><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1535/details" target="_blank" rel="noopener"><code>EDA Demo - Cause High CPU for 300 seconds</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1067/details" target="_blank" rel="noopener"><em>Automated Response High CPU Logs</em></a> opens a ServiceNow ticket with the host's logs, adds a CPU and updates the ticket</td></tr>
         </tbody>
       </table>
 
       <h2 id="ordering">Ordering a build</h2>
-      <p>Order a host the day before your demo, or earlier, so you can rehearse. You can order from ServiceNow or from AAP; both start the AAP workflow <em>"EDA Demo Host Build"</em>.</p>
+      <p>Order a host the day before your demo, or earlier, so you can rehearse. You can order from ServiceNow or from AAP; both start the AAP workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1531/details" target="_blank" rel="noopener"><em>"EDA Demo Host Build"</em></a>.</p>
 
-      <p><strong>From ServiceNow (ven07619):</strong> Service Catalog &rarr; Ansible Multi-Cloud &rarr; "AAP EDA Demo Host Build". ServiceNow fills in your email address from the request.</p>
+      <p><strong>From ServiceNow (ven07619):</strong> Service Catalog &rarr; Ansible Multi-Cloud &rarr; <a href="https://ven07619.service-now.com/now/nav/ui/classic/params/target/com.glideapp.servicecatalog_cat_item_view.do%3Fv%3D1%26sysparm_id%3D5ae0a5be93dc9fd03a7eb4f86cba106c%26sysparm_link_parent%3Def0c201387c89510223421b7dabb3519%26sysparm_catalog%3De0d08b13c3330100c8b837659bba8fb4%26sysparm_catalog_view%3Dcatalog_default" target="_blank" rel="noopener">"AAP EDA Demo Host Build"</a>. ServiceNow fills in your email address from the request.</p>
       <p>The catalog item's description links to this guide. The AAP survey can't hold a link, because AAP refuses HTML in survey text and shows Markdown as plain text.</p>
 
-      <p><strong>From AAP:</strong> Templates &rarr; "EDA Demo Host Build" &rarr; Launch template.</p>
+      <p><strong>From AAP:</strong> Templates &rarr; <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1531/details" target="_blank" rel="noopener">"EDA Demo Host Build"</a> &rarr; Launch template.</p>
 
       <table class="guide">
         <thead><tr><th>Survey question</th><th>What to enter</th></tr></thead>
@@ -270,9 +294,9 @@
         <li>Works out the host name and checks the inputs and the free datastore space (job "plan").</li>
         <li>Builds the VM through workflow "Multi Hypervisor Create and Config VM".</li>
         <li>Checks that the new host is in the Shadowman Production inventory, then turns on CPU hot-add, which powers the VM off and on once (about 20 seconds). The classic CPU fix needs hot-add to add a CPU to a running VM.</li>
-        <li>Installs the monitoring agent (job template "EDA Demo Host Install Monitoring Agent").</li>
+        <li>Installs the monitoring agent (job template <a href="https://aap.shadowman.dev/execution/templates/job-template/1598/details" target="_blank" rel="noopener">"EDA Demo Host Install Monitoring Agent"</a>).</li>
         <li>Adds the host to the host drop-down on the three "EDA Demo" break job templates.</li>
-        <li>Creates a one-time schedule, "Teardown &lt;host name&gt;", on workflow "EDA Demo Host Teardown".</li>
+        <li>Creates a one-time schedule, "Teardown &lt;host name&gt;", on workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1538/details" target="_blank" rel="noopener">"EDA Demo Host Teardown"</a>.</li>
       </ol>
 
       <h2 id="flows">The demo flows</h2>
@@ -281,19 +305,19 @@
       <div class="flow-card">
         <h3>classic</h3>
         <p><strong>What it shows:</strong> a monitoring alert starts a fixed AAP workflow with no AI. This is the simplest Event-Driven Ansible story: detect, then remediate.</p>
-        <p><strong>How to run it:</strong> run "EDA Demo - Break HTTPD" and show the web server stop, the alert, and "Automated Response Web Server EDA" restarting httpd. For CPU, run "EDA Demo - Cause High CPU for 300 seconds" and show "Automated Response High CPU EDA" adding a CPU in vCenter.</p>
+        <p><strong>How to run it:</strong> run <a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener">"EDA Demo - Break HTTPD"</a> and show the web server stop, the alert, and <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/845/details" target="_blank" rel="noopener">"Automated Response Web Server EDA"</a> restarting httpd. For CPU, run <a href="https://aap.shadowman.dev/execution/templates/job-template/1535/details" target="_blank" rel="noopener">"EDA Demo - Cause High CPU for 300 seconds"</a> and show <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/844/details" target="_blank" rel="noopener">"Automated Response High CPU EDA"</a> adding a CPU in vCenter.</p>
       </div>
 
       <div class="flow-card">
         <h3>ai</h3>
         <p><strong>What it shows:</strong> AAP gathers the failure's logs and asks Red Hat Ansible Lightspeed to write a playbook that fixes the host.</p>
-        <p><strong>How to run it:</strong> run "EDA Demo - Break HTTPD" and follow "Ansible AI Response" in AAP. Check the Gotchas section first: the Lightspeed step currently fails.</p>
+        <p><strong>How to run it:</strong> run <a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener">"EDA Demo - Break HTTPD"</a> and follow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1063/details" target="_blank" rel="noopener">"Ansible AI Response"</a> in AAP. Check the Gotchas section first: the Lightspeed step currently fails.</p>
       </div>
 
       <div class="flow-card">
         <h3>aimcp</h3>
         <p><strong>What it shows:</strong> the AI analysis uses MCP (Model Context Protocol, a standard way for an AI model to call tools) to read the host's state, and a person approves the fix before AAP runs it.</p>
-        <p><strong>How to run it:</strong> run "EDA Demo - Break HTTPD", then approve the request in AAP under Workflow Approvals when "Ansible AI Enrichment with MCP" reaches it.</p>
+        <p><strong>How to run it:</strong> run <a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener">"EDA Demo - Break HTTPD"</a>, then approve the request in AAP under Workflow Approvals when <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1342/details" target="_blank" rel="noopener">"Ansible AI Enrichment with MCP"</a> reaches it.</p>
       </div>
 
       <div class="flow-card">
@@ -301,15 +325,15 @@
         <p><strong>What it shows:</strong> automation orchestrator receives the event, uses an AI step to decide what to do, asks for a human approval, and calls AAP job templates. The disk break also shows a branch decision: the flow picks cleanup or expansion from how full the disk is.</p>
         <p><strong>How to run it:</strong></p>
         <ul>
-          <li>Web server: run "EDA Demo - Break HTTPD", open the automation orchestrator run of the "EDA Trigger" flow, and approve it.</li>
-          <li>Disk: run "EDA Demo - Simulate Full var log" with 85 to show cleanup, or 97 to show storage expansion. Follow the "Disk Utilization" run in automation orchestrator.</li>
+          <li>Web server: run <a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener">"EDA Demo - Break HTTPD"</a>, open the automation orchestrator run of the "EDA Trigger" flow, and approve it.</li>
+          <li>Disk: run <a href="https://aap.shadowman.dev/execution/templates/job-template/1557/details" target="_blank" rel="noopener">"EDA Demo - Simulate Full var log"</a> with 85 to show cleanup, or 97 to show storage expansion. Follow the "Disk Utilization" run in automation orchestrator.</li>
         </ul>
       </div>
 
       <div class="flow-card">
         <h3>snowlogs</h3>
         <p><strong>What it shows:</strong> AAP collects the host's logs into a ServiceNow incident, fixes the problem, and updates the incident, so the ITSM record is complete without anyone typing in it.</p>
-        <p><strong>How to run it:</strong> run "EDA Demo - Cause High CPU for 300 seconds", then show the ServiceNow incident and "Automated Response High CPU Logs" in AAP.</p>
+        <p><strong>How to run it:</strong> run <a href="https://aap.shadowman.dev/execution/templates/job-template/1535/details" target="_blank" rel="noopener">"EDA Demo - Cause High CPU for 300 seconds"</a>, then show the ServiceNow incident and <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1067/details" target="_blank" rel="noopener">"Automated Response High CPU Logs"</a> in AAP.</p>
       </div>
 
       <h2 id="agents">Monitoring agents</h2>
@@ -342,14 +366,14 @@
       <p>Hyphens are used instead of underscores because underscores aren't valid in DNS host names. The demo date has no lower limit on rehearsals: you can break your host as often as you like on any day before the teardown.</p>
 
       <h2 id="teardown">Teardown</h2>
-      <p>Every demo host is removed at 6:00&nbsp;AM Eastern the morning after its demo date, with nothing for you to do. The build creates a one-time AAP schedule named "Teardown &lt;host name&gt;" on workflow "EDA Demo Host Teardown".</p>
+      <p>Every demo host is removed at 6:00&nbsp;AM Eastern the morning after its demo date, with nothing for you to do. The build creates a one-time AAP schedule named "Teardown &lt;host name&gt;" on workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1538/details" target="_blank" rel="noopener">"EDA Demo Host Teardown"</a>.</p>
       <p><strong>The teardown workflow:</strong></p>
       <ol>
         <li>Removes the Datadog Agent or Dynatrace OneAgent, so the monitoring tool doesn't raise an alert when the host disappears.</li>
         <li>Removes the host from the drop-down on the three "EDA Demo" break job templates.</li>
         <li>Deletes the VM.</li>
       </ol>
-      <p>To keep a host longer, ask a demo lane admin to change the date on its "Teardown &lt;host name&gt;" schedule in AAP (Schedules). To remove a host early, a demo lane admin can launch "EDA Demo Host Teardown" with the host name.</p>
+      <p>To keep a host longer, ask a demo lane admin to change the date on its "Teardown &lt;host name&gt;" schedule in AAP (Schedules). To remove a host early, a demo lane admin can launch <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1538/details" target="_blank" rel="noopener">"EDA Demo Host Teardown"</a> with the host name.</p>
 
       <h2 id="gotchas">Gotchas</h2>
       <p class="lede">Read these before a customer demo.</p>
@@ -357,9 +381,9 @@
         <strong class="label">Known issues</strong>
         <ul>
           <li><strong>Dynatrace:</strong> wait 5 minutes after the build finishes before you break the host. Dynatrace needs about 5 minutes to attach the <code>shadowman_v2</code> tag to a new host's problems. A problem raised earlier has no tag, so Dynatrace doesn't send it to AAP and nothing happens on screen.</li>
-          <li><strong>Dynatrace disk alerts take about 6 minutes.</strong> The metric event waits for 3 of 5 one-minute readings above 80%. Run "EDA Demo - Simulate Full var log" before you start talking, not at the moment you want the alert.</li>
+          <li><strong>Dynatrace disk alerts take about 6 minutes.</strong> The metric event waits for 3 of 5 one-minute readings above 80%. Run <a href="https://aap.shadowman.dev/execution/templates/job-template/1557/details" target="_blank" rel="noopener">"EDA Demo - Simulate Full var log"</a> before you start talking, not at the moment you want the alert.</li>
           <li><strong>The disk fill level picks the branch.</strong> 85 shows cleanup. 97 shows storage expansion, which adds disk to the VM. The 97 branch hasn't been tested on a Dynatrace host yet.</li>
-          <li><strong>The ai flow's web server fix currently fails.</strong> "Ansible AI Response" stops at job template 1061, Lightspeed Playbook Generation, because the Lightspeed API returns HTTP 204 with no content. This affects Datadog and Dynatrace hosts. Use the aimcp or ao flow for an AI web server demo until it's fixed.</li>
+          <li><strong>The ai flow's web server fix currently fails.</strong> <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1063/details" target="_blank" rel="noopener">"Ansible AI Response"</a> stops at job template 1061, Lightspeed Playbook Generation, because the Lightspeed API returns HTTP 204 with no content. This affects Datadog and Dynatrace hosts. Use the aimcp or ao flow for an AI web server demo until it's fixed.</li>
           <li><strong>Answer approvals quickly.</strong> The aimcp and ao flows wait for a person to approve. ansible-rulebook runs one action at a time per ruleset, so while one approval waits, later alerts on the same rulebook activation also wait, including other SSAs' alerts. Approve or deny soon after the request appears.</li>
           <li><strong>Only the owner can break a host.</strong> The break job templates refuse a host whose user name doesn't match your AAP user name, unless you're a demo lane admin.</li>
           <li><strong>The build restarts the VM once.</strong> Turning on CPU hot-add powers the VM off and on (about 20 seconds) during the build. Don't start anything on the host until the build workflow finishes.</li>
@@ -373,18 +397,16 @@
       <table class="guide">
         <thead><tr><th>Order</th><th>Item</th><th>Owner</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Fix the Lightspeed step in "Ansible AI Response" (job template 1061 gets HTTP 204), so the ai web server demo completes</td><td>Alex Dworjan</td></tr>
-          <tr><td>2</td><td>Stop job template 1061 from printing the Lightspeed token in its output (<code>no_log</code> on that task) and rotate the token</td><td>Alex Dworjan</td></tr>
-          <tr><td>3</td><td>Test the 97% disk fill (storage expansion branch) on a Dynatrace host</td><td>Michael Bredemeier</td></tr>
-          <tr><td>4</td><td>Announce the demo lane to the SSAs, with a link to this guide</td><td>Michael Bredemeier and Alex Dworjan</td></tr>
-          <tr><td>5</td><td>Windows demo hosts with Dynatrace (IIS web server break)</td><td>Michael Bredemeier</td></tr>
+          <tr><td>1</td><td>Fix the Lightspeed step in <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1063/details" target="_blank" rel="noopener">"Ansible AI Response"</a> (job template 1061 gets HTTP 204), so the ai web server demo completes</td><td>Alex Dworjan</td></tr>
+          <tr><td>2</td><td>Test the 97% disk fill (storage expansion branch) on a Dynatrace host</td><td>Michael Bredemeier</td></tr>
+          <tr><td>3</td><td>Windows demo hosts with Dynatrace (IIS web server break)</td><td>Michael Bredemeier</td></tr>
         </tbody>
       </table>
       <p>Adding a flow or a tool follows one rule: the flow goes into <code>vars/demo_lane.yml</code> only after its rulebook rules exist and pass a test.</p>
 
     </article>
 
-    <div class="footer-credit">EDA Demo Lane · shadowman-lab/Ansible-EDA-Demo-Lane</div>
+    <div class="footer-credit">EDA Demo Lane · <a href="https://github.com/shadowman-lab/Ansible-EDA-Demo-Lane" target="_blank" rel="noopener">shadowman-lab/Ansible-EDA-Demo-Lane</a></div>
   </main>
 </div>
 
