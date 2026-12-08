@@ -214,19 +214,19 @@
       <p><strong>Why use it.</strong></p>
       <ul>
         <li>Your demo runs on a host nobody else touches, so the alert and the AAP jobs on screen are yours.</li>
-        <li>You choose the monitoring tool (Datadog or Dynatrace) to match the customer's tool.</li>
+        <li>You choose the monitoring tool (Datadog, Dynatrace, or LogicMonitor) to match the customer's tool.</li>
         <li>You choose the demo flow: classic Event-Driven Ansible, Red Hat Ansible Lightspeed (AI), AI with MCP, automation orchestrator, or ServiceNow log gathering.</li>
         <li>You can rehearse on the host any day before the demo; nothing needs cleaning up afterward.</li>
       </ul>
 
-      <p><strong>How it works, in one line.</strong> Build workflow &rarr; monitoring agent on the host &rarr; you break the host &rarr; Datadog monitor or Dynatrace problem &rarr; event stream &rarr; rulebook activation &rarr; AAP workflow or automation orchestrator flow fixes the host.</p>
+      <p><strong>How it works, in one line.</strong> Build workflow &rarr; monitoring agent on the host (or, for LogicMonitor, the host registered as a device) &rarr; you break the host &rarr; Datadog monitor, Dynatrace problem, or LogicMonitor alert &rarr; event stream &rarr; rulebook activation &rarr; AAP workflow or automation orchestrator flow fixes the host.</p>
 
       <p>The code is in <a href="https://github.com/shadowman-lab/Ansible-EDA-Demo-Lane" target="_blank" rel="noopener"><code>shadowman-lab/Ansible-EDA-Demo-Lane</code></a>. The AAP objects have the "EDA Demo" prefix.</p>
 
       <p><strong>Order a host:</strong> <a href="https://ven07619.service-now.com/now/nav/ui/classic/params/target/com.glideapp.servicecatalog_cat_item_view.do%3Fv%3D1%26sysparm_id%3D5ae0a5be93dc9fd03a7eb4f86cba106c%26sysparm_link_parent%3Def0c201387c89510223421b7dabb3519%26sysparm_catalog%3De0d08b13c3330100c8b837659bba8fb4%26sysparm_catalog_view%3Dcatalog_default" target="_blank" rel="noopener"><em>AAP EDA Demo Host Build</em></a> in the ServiceNow Service Catalog.</p>
 
       <h2 id="at-a-glance">At a glance</h2>
-      <p class="lede">Every flow works with both Datadog and Dynatrace. Three job templates break a host. The flow in the host name decides which remediation runs.</p>
+      <p class="lede">Every flow works with Datadog, Dynatrace, and LogicMonitor. Three job templates break a host. The flow in the host name decides which remediation runs.</p>
 
       <h3>Break job templates</h3>
       <table class="guide">
@@ -283,7 +283,7 @@
         <thead><tr><th>Survey question</th><th>What to enter</th></tr></thead>
         <tbody>
           <tr><td>Demo flow</td><td><code>ao</code>, <code>classic</code>, <code>ai</code>, <code>aimcp</code> or <code>snowlogs</code></td></tr>
-          <tr><td>Monitoring tool</td><td><code>datadog</code> (default) or <code>dynatrace</code></td></tr>
+          <tr><td>Monitoring tool</td><td><code>datadog</code> (default), <code>dynatrace</code>, or <code>logicmonitor</code></td></tr>
           <tr><td>Demo date (YYYY-MM-DD)</td><td>The day of the demo. It sets the date in the host name and the teardown time.</td></tr>
           <tr><td>Owner email</td><td>Your email address. The part before the @ becomes the user name in the host name.</td></tr>
         </tbody>
@@ -355,21 +355,21 @@
       </div>
 
       <h2 id="agents">Monitoring agents</h2>
-      <p>The build installs one agent, chosen by the last part of the host name. Demo lane hosts carry their own tag, so their alerts go to a separate event stream and never start the shared shadowman automation.</p>
+      <p>The build installs one agent, chosen by the last part of the host name. Demo lane hosts carry their own tag (or, for LogicMonitor, their own device group), so their alerts go to a separate event stream and never start the shared shadowman automation.</p>
 
       <table class="guide">
-        <thead><tr><th></th><th>Datadog</th><th>Dynatrace</th></tr></thead>
+        <thead><tr><th></th><th>Datadog</th><th>Dynatrace</th><th>LogicMonitor</th></tr></thead>
         <tbody>
-          <tr><td>Agent</td><td>Datadog Agent</td><td>Dynatrace OneAgent, in host group shadowman</td></tr>
-          <tr><td>Tag on the host</td><td><code>env:shadowman_v2</code></td><td><code>shadowman_v2</code> (Dynatrace shows it as <code>[Environment]shadowman_v2</code>)</td></tr>
-          <tr><td>What raises the alert</td><td>Monitors "Web Server is Down_v2" and "CPU Load is high_v2", plus the disk monitors</td><td>Built-in problems for CPU saturation and httpd process count, plus the metric event "EDA demo lane: disk above 80% on hosts tagged shadowman_v2"</td></tr>
-          <tr><td>How the alert reaches AAP</td><td>Webhook <code>EDA_Webhook_v2</code></td><td>Dynatrace workflow "Shadowman EDA Workflow V2"</td></tr>
-          <tr><td>AAP event stream</td><td><code>Datadog_v2</code></td><td><code>Dynatrace_v2</code></td></tr>
-          <tr><td>Rulebook</td><td><code>rulebooks/datadog_v2.yml</code></td><td><code>rulebooks/dynatrace_v2.yml</code></td></tr>
+          <tr><td>Agent</td><td>Datadog Agent</td><td>Dynatrace OneAgent, in host group shadowman</td><td>None — agentless. The host is registered as a device against the existing Collector, in a dedicated device group</td></tr>
+          <tr><td>Tag on the host</td><td><code>env:shadowman_v2</code></td><td><code>shadowman_v2</code> (Dynatrace shows it as <code>[Environment]shadowman_v2</code>)</td><td>N/A — the dedicated device group separates demo lane hosts instead of a tag</td></tr>
+          <tr><td>What raises the alert</td><td>Monitors "Web Server is Down_v2" and "CPU Load is high_v2", plus the disk monitors</td><td>Built-in problems for CPU saturation and httpd process count, plus the metric event "EDA demo lane: disk above 80% on hosts tagged shadowman_v2"</td><td>DataSource alerts: <code>HTTPS-443</code>/<code>CantConnect</code> (web down), <code>CPU / Memory</code>/<code>CPUBusyPercent</code> (high CPU), <code>Filesystems</code>/<code>PercentUsed</code> (disk, ao only)</td></tr>
+          <tr><td>How the alert reaches AAP</td><td>Webhook <code>EDA_Webhook_v2</code></td><td>Dynatrace workflow "Shadowman EDA Workflow V2"</td><td>LogicMonitor Alert Rule + HTTP Delivery integration, posting to the AAP event stream's webhook URL</td></tr>
+          <tr><td>AAP event stream</td><td><code>Datadog_v2</code></td><td><code>Dynatrace_v2</code></td><td><code>LogicMonitor_v2</code></td></tr>
+          <tr><td>Rulebook</td><td><code>rulebooks/datadog_v2.yml</code></td><td><code>rulebooks/dynatrace_v2.yml</code></td><td><code>rulebooks/logicmonitor_v2.yml</code></td></tr>
         </tbody>
       </table>
 
-      <p>Teardown removes the agent before the VM is deleted, so a deleted demo host doesn't raise a "host not reporting" or "host unavailable" alert.</p>
+      <p>Teardown removes the Datadog or Dynatrace agent before the VM is deleted, so a deleted demo host doesn't raise a "host not reporting" or "host unavailable" alert. For LogicMonitor, teardown deregisters the device instead, since there's no agent to remove.</p>
 
       <h2 id="host-name">Demo date and host name</h2>
       <p>The host name records who owns the host, the demo date, the flow and the monitoring tool:</p>
@@ -379,7 +379,7 @@
         <li><strong>user</strong> is the part of your email address before the @, with anything other than letters and digits removed. The break job templates compare it to your AAP user name, so only you or a demo lane admin (<code>mbredeme</code>, <code>adworjan</code>) can break the host.</li>
         <li><strong>MMDD</strong> is the month and day of the demo date you entered.</li>
         <li><strong>flow</strong> decides which rulebook rule handles the host's alerts, so a host built for one flow can't run another flow's demo.</li>
-        <li><strong>tool</strong> decides which agent the build installs.</li>
+        <li><strong>tool</strong> decides which agent the build installs, or, for LogicMonitor, that the host is registered as a device instead.</li>
       </ul>
       <p>Hyphens are used instead of underscores because underscores aren't valid in DNS host names. The demo date has no lower limit on rehearsals: you can break your host as often as you like on any day before the teardown.</p>
 
@@ -387,7 +387,7 @@
       <p>Every demo host is removed at 6:00&nbsp;AM Eastern the morning after its demo date, with nothing for you to do. The build creates a one-time AAP schedule named "Teardown &lt;host name&gt;" on workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1538/details" target="_blank" rel="noopener">"EDA Demo Host Teardown"</a>.</p>
       <p><strong>The teardown workflow:</strong></p>
       <ol>
-        <li>Removes the Datadog Agent or Dynatrace OneAgent, so the monitoring tool doesn't raise an alert when the host disappears.</li>
+        <li>Removes the Datadog Agent or Dynatrace OneAgent, or deregisters the LogicMonitor device, so the monitoring tool doesn't raise an alert when the host disappears.</li>
         <li>Removes the host from the drop-down on the three "EDA Demo" break job templates.</li>
         <li>Deletes the VM.</li>
       </ol>
@@ -401,8 +401,9 @@
           <li><strong>Dynatrace:</strong> wait 5 minutes after the build finishes before you break the host. Dynatrace needs about 5 minutes to attach the <code>shadowman_v2</code> tag to a new host's problems. A problem raised earlier has no tag, so Dynatrace doesn't send it to AAP and nothing happens on screen.</li>
           <li><strong>Dynatrace disk alerts take about 6 minutes.</strong> The metric event waits for 3 of 5 one-minute readings above 80%. Run <a href="https://aap.shadowman.dev/execution/templates/job-template/1557/details" target="_blank" rel="noopener">"EDA Demo - Simulate Full var log"</a> before you start talking, not at the moment you want the alert.</li>
           <li><strong>The disk fill level picks the branch.</strong> 85 shows cleanup. 97 shows storage expansion, which adds disk to the VM. The 97 branch hasn't been tested on a Dynatrace host yet.</li>
-          <li><strong>The ai flow's web server fix currently fails.</strong> <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1063/details" target="_blank" rel="noopener">"Ansible AI Response"</a> stops at job template 1061, Lightspeed Playbook Generation, because the Lightspeed API returns HTTP 204 with no content. This affects Datadog and Dynatrace hosts. Use the aimcp or ao flow for an AI web server demo until it's fixed.</li>
-          <li><strong>Answer approvals quickly.</strong> The aimcp and ao flows wait for a person to approve. ansible-rulebook runs one action at a time per ruleset, so while one approval waits, later alerts on the same rulebook activation also wait, including other SSAs' alerts. Approve or deny soon after the request appears.</li>
+          <li><strong>LogicMonitor filesystem data takes a few minutes to appear.</strong> The install playbook triggers Active Discovery right away, but it still takes a short while before the Filesystems DataSource reports data, and the disk alert's trigger interval (consecutive polls above threshold) adds a few more minutes on top. Run the disk break well before you want the alert to fire.</li>
+          <li><strong>The ai flow's web server fix currently fails.</strong> <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1063/details" target="_blank" rel="noopener">"Ansible AI Response"</a> stops at job template 1061, Lightspeed Playbook Generation, because the Lightspeed API returns HTTP 204 with no content. This affects Datadog, Dynatrace, and LogicMonitor hosts. Use the aimcp or ao flow for an AI web server demo until it's fixed.</li>
+          <li><strong>Answer approvals quickly.</strong> The aimcp and ao flows wait for a person to approve.</li>
           <li><strong>Only the owner can break a host.</strong> The break job templates refuse a host whose user name doesn't match your AAP user name, unless you're a demo lane admin.</li>
           <li><strong>The build restarts the VM once.</strong> Turning on CPU hot-add powers the VM off and on (about 20 seconds) during the build. Don't start anything on the host until the build workflow finishes.</li>
           <li><strong>Linux only.</strong> Windows demo hosts aren't available yet.</li>
@@ -411,7 +412,7 @@
       </div>
 
       <h2 id="roadmap">Roadmap</h2>
-      <p>Datadog and Dynatrace Linux hosts support all five flows today. The remaining work, in order:</p>
+      <p>Datadog, Dynatrace, and LogicMonitor Linux hosts support all five flows today. The remaining work, in order:</p>
       <table class="guide">
         <thead><tr><th>Order</th><th>Item</th><th>Owner</th></tr></thead>
         <tbody>
