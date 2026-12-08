@@ -196,16 +196,16 @@
     <article>
 
       <h2 id="what-it-is">What it shows</h2>
-      <p>This is the disk-space side of the <code>ao</code> flow from the <a href="eda-ssa-guide.html">EDA Demo Lane</a>. A Datadog disk alert starts Event-Driven Ansible, which hands the event to Automation Orchestrator. AO checks the current disk usage directly on the VM, then uses a <strong>switch step</strong> to branch between three outcomes: no action needed, a disk cleanup, or a disk expansion. It notifies Mattermost once it's done.</p>
+      <p>This is the disk-space side of the <code>ao</code> flow from the <a href="eda-ssa-guide.html">EDA Demo Lane</a>. A disk-usage alert &mdash; from <strong>Datadog</strong>, <strong>Dynatrace</strong>, or <strong>LogicMonitor</strong>, whichever you picked when you built the demo host &mdash; starts Event-Driven Ansible, which hands the event to Automation Orchestrator. AO checks the current disk usage directly on the VM, then uses a <strong>switch step</strong> to branch between three outcomes: no action needed, a disk cleanup, or a disk expansion. It notifies Mattermost once it's done.</p>
 
       <h2 id="setup">Build a demo host</h2>
-      <p>Run workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1531/details" target="_blank" rel="noopener"><em>"EDA Demo Host Build"</em></a>, selecting <code>ao</code> as the demo flow and <code>datadog</code> as the monitoring tool. Enter your demo date so the host cleans itself up afterward.</p>
+      <p>Run workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1531/details" target="_blank" rel="noopener"><em>"EDA Demo Host Build"</em></a>, selecting <code>ao</code> as the demo flow and <code>datadog</code>, <code>dynatrace</code>, or <code>logicmonitor</code> as the monitoring tool &mdash; pick whichever matches the customer's tool. Enter your demo date so the host cleans itself up afterward.</p>
       <p>For the full ordering process, survey fields, and host-naming scheme, see the <a href="eda-ssa-guide.html">EDA Demo Lane: SSA Guide</a>.</p>
 
       <h2 id="running">Running the demo</h2>
       <ol>
         <li>Run <a href="https://aap.shadowman.dev/execution/templates/job-template/1557/launch" target="_blank" rel="noopener"><code>EDA Demo - Simulate Full var log</code></a>, select your host, and pick the disk usage percentage: <strong>85%</strong> is a "warn" level and triggers a cleanup; <strong>97%</strong> is a full alert and expands the disk by 15GB.</li>
-        <li>Wait about a minute for the alert to trigger.</li>
+        <li>Wait about a minute for the alert to trigger (Dynatrace's metric event can take closer to 6 minutes &mdash; see Gotchas).</li>
         <li>The alert starts <a href="https://automation-orchestrator-automation-orchestrator.apps.ocp.shadowman.dev/workflow-builder/cf7a6733-e99f-470b-9913-fa051e38fb12" target="_blank" rel="noopener">this workflow in Automation Orchestrator</a>, which reads the current disk space from the VM, picks a path at the switch step, resolves the issue, and notifies Mattermost.</li>
       </ol>
 
@@ -235,7 +235,8 @@
         <strong class="label">Known issues</strong>
         <ul>
           <li><strong>The fill percentage picks the branch.</strong> 85% shows cleanup; 97% shows disk expansion.</li>
-          <li><strong>Dynatrace disk alerts can take about 6 minutes</strong> if you're using that monitoring tool instead of Datadog &mdash; see the EDA Demo Lane guide's gotchas for details.</li>
+          <li><strong>Dynatrace:</strong> wait 5 minutes after the host build finishes before triggering anything &mdash; Dynatrace needs that long to tag a new host's problems. Its disk metric event also waits for 3 of 5 one-minute readings above 80%, so the alert itself can take about 6 minutes once triggered.</li>
+          <li><strong>LogicMonitor:</strong> filesystem data takes a few minutes to appear after the host is built, and the alert's trigger interval (consecutive polls above threshold) adds a few more minutes on top.</li>
           <li><strong>Manually trigger the AO workflow</strong> with your VM name if you want to show the "no action needed" branch without waiting on an alert.</li>
         </ul>
       </div>

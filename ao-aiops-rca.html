@@ -196,7 +196,7 @@
     <article>
 
       <h2 id="what-it-is">What it shows</h2>
-      <p>This is the <code>ao</code> flow from the <a href="eda-ssa-guide.html">EDA Demo Lane</a>, extended with AI. A Datadog alert for a downed web server starts Event-Driven Ansible, which hands the event to Automation Orchestrator. AO uses AI for root-cause analysis, then AI with the GitHub MCP server to find an existing playbook that fixes the problem, then AI with the AAP MCP server to find the job template (and its organization) that runs that playbook. An admin approves the fix &mdash; shown with the job template, organization, and host it's about to run against &mdash; before AO runs it.</p>
+      <p>This is the <code>ao</code> flow from the <a href="eda-ssa-guide.html">EDA Demo Lane</a>, extended with AI. A monitoring alert for a downed web server &mdash; from <strong>Datadog</strong>, <strong>Dynatrace</strong>, or <strong>LogicMonitor</strong>, whichever you picked when you built the demo host &mdash; starts Event-Driven Ansible, which hands the event to Automation Orchestrator. AO uses AI for root-cause analysis, then AI with the GitHub MCP server to find an existing playbook that fixes the problem, then AI with the AAP MCP server to find the job template (and its organization) that runs that playbook. An admin approves the fix &mdash; shown with the job template, organization, and host it's about to run against &mdash; before AO runs it.</p>
 
       <p>Root-cause analysis and routing use Granite; finding the playbook and job template uses Sonnet. The run also opens a ServiceNow incident and posts to Mattermost.</p>
 
@@ -208,13 +208,13 @@
       </div>
 
       <h2 id="setup">Build a demo host</h2>
-      <p>This flow uses the same dedicated demo host as the EDA Demo Lane. Run workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1531/details" target="_blank" rel="noopener"><em>"EDA Demo Host Build"</em></a>, selecting <code>ao</code> as the demo flow and <code>datadog</code> as the monitoring tool. Enter your demo date so the host cleans itself up afterward.</p>
+      <p>This flow uses the same dedicated demo host as the EDA Demo Lane. Run workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1531/details" target="_blank" rel="noopener"><em>"EDA Demo Host Build"</em></a>, selecting <code>ao</code> as the demo flow and <code>datadog</code>, <code>dynatrace</code>, or <code>logicmonitor</code> as the monitoring tool &mdash; pick whichever matches the customer's tool. Enter your demo date so the host cleans itself up afterward.</p>
       <p>For the full ordering process, survey fields, and host-naming scheme, see the <a href="eda-ssa-guide.html">EDA Demo Lane: SSA Guide</a>.</p>
 
       <h2 id="running">Running the demo</h2>
       <ol>
         <li>Once the host is built, run <a href="https://aap.shadowman.dev/execution/templates/job-template/1534/launch" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a> and select your host in the dropdown. This breaks the Apache service.</li>
-        <li>Wait about a minute for the Datadog alert to trigger.</li>
+        <li>Wait about a minute for the alert to trigger (Dynatrace needs about 5 minutes after the host build finishes before its tag attaches to new problems &mdash; see Gotchas).</li>
         <li>The alert starts <a href="https://automation-orchestrator-automation-orchestrator.apps.ocp.shadowman.dev/workflow-builder/a309adfc-7517-41b3-a46f-5a3a8babe03e" target="_blank" rel="noopener">this workflow in Automation Orchestrator</a>. It gathers logs, uses AI for root-cause analysis, uses AI with the GitHub MCP server to find an existing playbook (retrying up to 5 times on AI task errors), then uses AI with the AAP MCP server to find a job template &mdash; and its organization &mdash; that runs that playbook.</li>
         <li>The workflow pauses for an admin approval, showing the job template, organization, and host it intends to run against. For this demo it should read:
           <table class="guide">
@@ -249,6 +249,8 @@
           <li><strong>AI tasks can fail or pick the wrong job template/org.</strong> Five retries are built in, but check the job template, organization, and host shown at the approval step before approving.</li>
           <li><strong>If the AI path fails outright,</strong> fall back to running <code>Restore Default Apache Service</code> directly against your host to show the fix without the AI narrative.</li>
           <li><strong>Only the host's owner (or a demo lane admin) can break it</strong> &mdash; see the EDA Demo Lane guide for details on host naming and ownership.</li>
+          <li><strong>Dynatrace:</strong> wait 5 minutes after the host build finishes before breaking anything &mdash; Dynatrace needs that long to attach its tag to a new host's problems, and an earlier problem won't reach AAP.</li>
+          <li><strong>LogicMonitor:</strong> filesystem and other DataSource data can take a few minutes to appear after the host is built, so give it time before breaking the host.</li>
         </ul>
       </div>
 
