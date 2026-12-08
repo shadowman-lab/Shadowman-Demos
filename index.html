@@ -141,6 +141,10 @@
   .badge.EDA { background: rgba(168,85,247,0.18); color: var(--cat-eda); }
   .badge.AO { background: rgba(245,158,11,0.18); color: var(--cat-ao); }
   .card .title { font-weight: 700; font-size: 1rem; }
+  .card .title a, table.catalog .name-cell a {
+    color: var(--text); text-decoration: none; border-bottom: 1px dashed var(--accent);
+  }
+  .card .title a:hover, table.catalog .name-cell a:hover { color: var(--accent); }
   .card .desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; flex: 1; }
   .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .tag { background: var(--tag-bg); color: var(--tag-text); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
@@ -374,16 +378,16 @@ const DEMOS = [
   // Automation Orchestrator (Slide 4)
   {icon:"🧠", name:"AIOps Root Cause Analysis with AO", category:"AO",
    desc:"AI-driven RCA for a downed web service that also recommends the exact playbook and Job Template to fix the issue, all driven through EDA and Automation Orchestrator",
-   tags:["OCP AI","RHEL","MCP","AO"], featured:true},
+   tags:["OCP AI","RHEL","MCP","AO"], featured:true, link:"ao-aiops-rca.html"},
   {icon:"🩹", name:"Lightspeed CVE Remediation via AO", category:"AO",
    desc:"Automated remediation of CVEs using Lightspeed, driven through EDA and Automation Orchestrator",
-   tags:["Red Hat Lightspeed","AO"], featured:true},
+   tags:["Red Hat Lightspeed","AO"], featured:true, link:"ao-lightspeed-cve.html"},
   {icon:"💾", name:"Disk Space Switch-Node Remediation", category:"AO",
    desc:"Disk space utilization workflow that leverages a Switch node based on disk usage in Automation Orchestrator",
-   tags:["AO","RHEL"], featured:false},
+   tags:["AO","RHEL"], featured:false, link:"ao-disk-space.html"},
   {icon:"🐤", name:"Lightwell Canary Deployment", category:"AO",
    desc:"Canary deployment to production, including a NetScaler load balancer, as part of the Lightwell demo through Automation Orchestrator",
-   tags:["NetScaler ADC","RHEL","Lightwell","AO","SBOM"], featured:true},
+   tags:["NetScaler ADC","RHEL","Lightwell","AO","SBOM"], featured:true, link:"ao-lightwell-canary.html"},
 ];
 
 const TECH = [
@@ -407,7 +411,7 @@ function render() {
     <div class="card">
       <div class="icon">${d.icon}</div>
       <div class="cat-row"><span class="badge ${d.category}">${CAT_LABELS[d.category]}</span></div>
-      <div class="title">${d.name}</div>
+      <div class="title">${d.link ? `<a href="${d.link}">${d.name}</a>` : d.name}</div>
       <div class="desc">${d.desc}</div>
       <div class="tag-row">${d.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
     </div>
@@ -436,7 +440,7 @@ function renderTable(filter, query) {
   document.getElementById("catalogBody").innerHTML = rows.map(d => `
     <tr>
       <td>${d.icon}</td>
-      <td class="name-cell">${d.name}</td>
+      <td class="name-cell">${d.link ? `<a href="${d.link}">${d.name}</a>` : d.name}</td>
       <td class="desc-cell">${d.desc}</td>
       <td><span class="badge ${d.category}">${CAT_LABELS[d.category]}</span></td>
       <td><div class="tag-row">${d.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div></td>

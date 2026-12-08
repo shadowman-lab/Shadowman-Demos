@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIOps Root Cause Analysis with AO — Shadowman Demos</title>
+<style>
+  :root {
+    --bg: #15171c;
+    --bg-elevated: #1c1f27;
+    --bg-hover: #242833;
+    --border: #2d313c;
+    --text: #e7e9ee;
+    --text-muted: #9aa1b0;
+    --accent: #ee0000;
+    --accent-soft: rgba(238,0,0,0.15);
+    --pill-bg: #262a34;
+    --tag-bg: #2a2e3a;
+    --tag-text: #c3c8d4;
+    --warn-bg: rgba(245,158,11,0.12);
+    --warn-border: #f59e0b;
+    --radius: 10px;
+  }
+  body.light {
+    --bg: #f7f7f9;
+    --bg-elevated: #ffffff;
+    --bg-hover: #f0f1f4;
+    --border: #e2e4ea;
+    --text: #1a1c22;
+    --text-muted: #5b6270;
+    --pill-bg: #eceef2;
+    --tag-bg: #eceef2;
+    --tag-text: #3a3f4b;
+    --warn-bg: rgba(245,158,11,0.1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: inherit; }
+  article a, .footer-credit a, .sidebar a[target="_blank"] {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 2px;
+    font-weight: 600;
+  }
+  article a:hover, .footer-credit a:hover, .sidebar a[target="_blank"]:hover {
+    color: #ff5252;
+    text-decoration-color: #ff5252;
+  }
+  article a[target="_blank"]::after,
+  .footer-credit a[target="_blank"]::after,
+  .sidebar a[target="_blank"]::after {
+    content: " ↗";
+    font-weight: 400;
+    text-decoration: none;
+  }
+  a[target="_blank"] code {
+    color: var(--accent); background: var(--accent-soft);
+  }
+  a[target="_blank"]:hover code {
+    color: #ff5252;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--tag-bg); color: var(--tag-text);
+    padding: 0.1rem 0.4rem; border-radius: 5px; font-size: 0.88em;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .topbar .brand {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-weight: 700; font-size: 1.05rem; text-decoration: none;
+  }
+  .topbar .brand .logo { font-size: 1.3rem; }
+  .topbar .brand .sub { color: var(--text-muted); font-weight: 400; font-size: 0.85rem; }
+  .topbar .back-link {
+    font-size: 0.85rem; color: var(--text-muted); text-decoration: none;
+    padding: 0.4rem 0.8rem; border-radius: 999px; border: 1px solid var(--border);
+  }
+  .topbar .back-link:hover { background: var(--bg-hover); }
+  .mode-toggle {
+    background: var(--pill-bg); border: 1px solid var(--border); color: var(--text);
+    padding: 0.4rem 0.8rem; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
+    margin-left: 0.6rem;
+  }
+  .topbar-right { display: flex; align-items: center; }
+  .shell { display: flex; min-height: calc(100vh - 54px); }
+  .sidebar {
+    width: 250px; flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 1.25rem 1rem;
+    background: var(--bg-elevated);
+    position: sticky; top: 54px; align-self: flex-start;
+    max-height: calc(100vh - 54px); overflow-y: auto;
+  }
+  .sidebar h4 {
+    text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.08em;
+    color: var(--text-muted); margin: 1.1rem 0 0.5rem;
+  }
+  .sidebar h4:first-child { margin-top: 0; }
+  .sidebar a.nav-link {
+    display: block; padding: 0.35rem 0.5rem; border-radius: 6px;
+    text-decoration: none; color: var(--text); font-size: 0.88rem;
+  }
+  .sidebar a.nav-link:hover { background: var(--bg-hover); }
+  .main { flex: 1; padding: 1.5rem 2.5rem 4rem; max-width: 880px; }
+  .page-title { font-size: 1.8rem; margin: 0 0 0.2rem; }
+  .byline { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 1.75rem; }
+  article h2 {
+    font-size: 1.25rem; margin: 2.2rem 0 0.8rem;
+    padding-top: 0.6rem; border-top: 1px solid var(--border);
+  }
+  article h2:first-of-type { border-top: none; padding-top: 0; margin-top: 0.5rem; }
+  article h3 { font-size: 1.02rem; margin: 1.4rem 0 0.5rem; color: var(--text); }
+  article p { line-height: 1.6; margin: 0 0 0.9rem; }
+  article ul, article ol { line-height: 1.6; margin: 0 0 1rem; padding-left: 1.4rem; }
+  article li { margin-bottom: 0.35rem; }
+  .lede { color: var(--text-muted); font-size: 0.95rem; }
+  table.guide {
+    width: 100%; border-collapse: collapse; margin: 0 0 1.5rem;
+    font-size: 0.88rem;
+  }
+  table.guide th {
+    text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+  table.guide td {
+    padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--border);
+    vertical-align: top; line-height: 1.45;
+  }
+  table.guide tr:hover td { background: var(--bg-hover); }
+  .callout {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: var(--radius); padding: 1rem 1.2rem; margin: 1rem 0 1.5rem;
+  }
+  .callout.warn { border-left-color: var(--warn-border); background: var(--warn-bg); }
+  .callout strong.label {
+    display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-muted); margin-bottom: 0.4rem;
+  }
+  .callout ul { margin-bottom: 0; }
+  .flow-card {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem 1.2rem; margin: 0 0 1rem;
+  }
+  .flow-card h3 { margin-top: 0; display: flex; align-items: center; gap: 0.5rem; }
+  .footer-credit { margin-top: 2.5rem; font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { padding: 1.25rem 1.25rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo">🧑‍🚀</span> Shadowman Demos <span class="sub">by Alex Dworjan</span>
+  </a>
+  <div class="topbar-right">
+    <a class="back-link" href="index.html">&larr; Back to catalog</a>
+    <button class="mode-toggle" id="modeToggle">Light mode</button>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <a class="nav-link" href="#what-it-is">What it shows</a>
+    <a class="nav-link" href="#setup">Build a demo host</a>
+    <a class="nav-link" href="#running">Running the demo</a>
+    <a class="nav-link" href="#under-the-hood">Under the hood</a>
+    <a class="nav-link" href="#cleanup">Cleanup</a>
+    <a class="nav-link" href="#gotchas">Gotchas</a>
+
+    <h4>Reference</h4>
+    <a class="nav-link" href="eda-ssa-guide.html">EDA Demo Lane: SSA Guide</a>
+    <a class="nav-link" href="https://github.com/shadowman-lab/Ansible-AI" target="_blank" rel="noopener">Repo: shadowman-lab/Ansible-AI</a>
+  </aside>
+
+  <main class="main">
+    <h1 class="page-title">AIOps Root Cause Analysis with AO</h1>
+    <p class="byline">Dec 8, 2026 · @Someone</p>
+
+    <article>
+
+      <h2 id="what-it-is">What it shows</h2>
+      <p>This is the <code>ao</code> flow from the <a href="eda-ssa-guide.html">EDA Demo Lane</a>, extended with AI. A Datadog alert for a downed web server starts Event-Driven Ansible, which hands the event to Automation Orchestrator. AO uses AI for root-cause analysis, then AI with the GitHub MCP server to find an existing playbook that fixes the problem, then AI with the AAP MCP server to find the job template (and its organization) that runs that playbook. An admin approves the fix &mdash; shown with the job template, organization, and host it's about to run against &mdash; before AO runs it.</p>
+
+      <p>Root-cause analysis and routing use Granite; finding the playbook and job template uses Sonnet. The run also opens a ServiceNow incident and posts to Mattermost.</p>
+
+      <p>See <a href="https://automation-orchestrator-automation-orchestrator.apps.ocp.shadowman.dev/executions/bcb21d09-05cb-420d-9390-996a71e8b50d" target="_blank" rel="noopener">an example successful run</a> in Automation Orchestrator.</p>
+
+      <div class="callout warn">
+        <strong class="label">Before you demo this</strong>
+        <p style="margin-bottom:0">The AI agent tasks sometimes fail (5 retries are built in) or can pick the wrong job template or organization. Failure paths exist in the workflow and show when manual intervention is needed &mdash; don't panic if a run takes that path.</p>
+      </div>
+
+      <h2 id="setup">Build a demo host</h2>
+      <p>This flow uses the same dedicated demo host as the EDA Demo Lane. Run workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1531/details" target="_blank" rel="noopener"><em>"EDA Demo Host Build"</em></a>, selecting <code>ao</code> as the demo flow and <code>datadog</code> as the monitoring tool. Enter your demo date so the host cleans itself up afterward.</p>
+      <p>For the full ordering process, survey fields, and host-naming scheme, see the <a href="eda-ssa-guide.html">EDA Demo Lane: SSA Guide</a>.</p>
+
+      <h2 id="running">Running the demo</h2>
+      <ol>
+        <li>Once the host is built, run <a href="https://aap.shadowman.dev/execution/templates/job-template/1534/launch" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a> and select your host in the dropdown. This breaks the Apache service.</li>
+        <li>Wait about a minute for the Datadog alert to trigger.</li>
+        <li>The alert starts <a href="https://automation-orchestrator-automation-orchestrator.apps.ocp.shadowman.dev/workflow-builder/a309adfc-7517-41b3-a46f-5a3a8babe03e" target="_blank" rel="noopener">this workflow in Automation Orchestrator</a>. It gathers logs, uses AI for root-cause analysis, uses AI with the GitHub MCP server to find an existing playbook (retrying up to 5 times on AI task errors), then uses AI with the AAP MCP server to find a job template &mdash; and its organization &mdash; that runs that playbook.</li>
+        <li>The workflow pauses for an admin approval, showing the job template, organization, and host it intends to run against. For this demo it should read:
+          <table class="guide">
+            <tbody>
+              <tr><td><strong>Job template</strong></td><td><code>Restore Default Apache Service</code></td></tr>
+              <tr><td><strong>Organization</strong></td><td><code>Application Development</code></td></tr>
+              <tr><td><strong>Host</strong></td><td><code>&lt;yourvm&gt;.shadowman.dev</code></td></tr>
+            </tbody>
+          </table>
+        </li>
+        <li>Approve to fix the issue.</li>
+      </ol>
+
+      <h2 id="under-the-hood">Under the hood</h2>
+      <table class="guide">
+        <thead><tr><th>Role</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/shadowman-lab/Ansible-AI/tree/main/roles/check_status" target="_blank" rel="noopener"><code>check_status</code></a></td><td>Gathers the logs AI uses for root-cause analysis</td></tr>
+          <tr><td><a href="https://github.com/shadowman-lab/Ansible-AI/tree/main/roles/ai_notification" target="_blank" rel="noopener"><code>ai_notification</code></a></td><td>Opens the ServiceNow incident and posts the Mattermost notification</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="cleanup">Cleanup</h2>
+      <p>Either wait for the demo host's scheduled auto-cleanup, or run <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1538/details" target="_blank" rel="noopener">"EDA Demo Host Teardown"</a> and pass <code>vm_name: &lt;yourvm&gt;.shadowman.dev</code>.</p>
+      <p>If the AI tasks failed partway through, run <a href="https://aap.shadowman.dev/execution/templates/job-template/1324/details" target="_blank" rel="noopener"><code>Restore Default Apache Service</code></a> with the correct host entered to restore the service directly.</p>
+
+      <h2 id="gotchas">Gotchas</h2>
+      <p class="lede">Read these before a customer demo.</p>
+      <div class="callout warn">
+        <strong class="label">Known issues</strong>
+        <ul>
+          <li><strong>AI tasks can fail or pick the wrong job template/org.</strong> Five retries are built in, but check the job template, organization, and host shown at the approval step before approving.</li>
+          <li><strong>If the AI path fails outright,</strong> fall back to running <code>Restore Default Apache Service</code> directly against your host to show the fix without the AI narrative.</li>
+          <li><strong>Only the host's owner (or a demo lane admin) can break it</strong> &mdash; see the EDA Demo Lane guide for details on host naming and ownership.</li>
+        </ul>
+      </div>
+
+    </article>
+
+    <div class="footer-credit">AIOps Root Cause Analysis with AO · <a href="https://github.com/shadowman-lab/Ansible-AI" target="_blank" rel="noopener">shadowman-lab/Ansible-AI</a></div>
+  </main>
+</div>
+
+<script>
+document.getElementById("modeToggle").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  document.getElementById("modeToggle").textContent =
+    document.body.classList.contains("light") ? "Dark mode" : "Light mode";
+});
+</script>
+
+</body>
+</html>
