@@ -402,7 +402,6 @@
           <li><strong>Dynatrace disk alerts take about 6 minutes.</strong> The metric event waits for 3 of 5 one-minute readings above 80%. Run <a href="https://aap.shadowman.dev/execution/templates/job-template/1557/details" target="_blank" rel="noopener">"EDA Demo - Simulate Full var log"</a> before you start talking, not at the moment you want the alert.</li>
           <li><strong>The disk fill level picks the branch.</strong> 85 shows cleanup. 97 shows storage expansion, which adds disk to the VM.</li>
           <li><strong>LogicMonitor filesystem and other data takes a few minutes to appear.</strong> The install playbook triggers Active Discovery right away, but it still takes a short while before the various DataSources report data. The alert trigger intervals (consecutive polls above threshold) adds a few more minutes on top when you trigger a failure as well.</li>
-          <li><strong>The ai flow's web server fix currently fails.</strong> <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1063/details" target="_blank" rel="noopener">"Ansible AI Response"</a> stops at job template 1061, Lightspeed Playbook Generation, because the Lightspeed API returns HTTP 204 with no content. This affects Datadog, Dynatrace, and LogicMonitor hosts. Use the aimcp or ao flow for an AI web server demo until it's fixed.</li>
           <li><strong>Answer approvals quickly.</strong> The aimcp and ao flows wait for a person to approve.</li>
           <li><strong>Only the owner can break a host.</strong> The break job templates refuse a host whose user name doesn't match your AAP user name, unless you're a demo lane admin.</li>
           <li><strong>The build restarts the VM once.</strong> Turning on CPU hot-add powers the VM off and on (about 20 seconds) during the build. Don't start anything on the host until the build workflow finishes.</li>
@@ -416,8 +415,7 @@
       <table class="guide">
         <thead><tr><th>Order</th><th>Item</th><th>Owner</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Fix the Lightspeed step in <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1063/details" target="_blank" rel="noopener">"Ansible AI Response"</a> (job template 1061 gets HTTP 204), so the ai web server demo completes</td><td>Alex Dworjan</td></tr>
-          <tr><td>2</td><td>Windows demo hosts with Dynatrace (IIS web server break)</td><td>Michael Bredemeier</td></tr>
+          <tr><td>1</td><td>Windows demo hosts with Dynatrace (IIS web server break)</td><td>Michael Bredemeier</td></tr>
         </tbody>
       </table>
       <p>Adding a flow or a tool follows one rule: the flow goes into <code>vars/demo_lane.yml</code> only after its rulebook rules exist and pass a test.</p>
