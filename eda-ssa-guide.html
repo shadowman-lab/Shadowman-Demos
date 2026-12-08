@@ -215,7 +215,7 @@
       <ul>
         <li>Your demo runs on a host nobody else touches, so the alert and the AAP jobs on screen are yours.</li>
         <li>You choose the monitoring tool (Datadog, Dynatrace, or LogicMonitor) to match the customer's tool.</li>
-        <li>You choose the demo flow: classic Event-Driven Ansible, Red Hat Ansible Lightspeed (AI), AI with MCP, automation orchestrator, or ServiceNow log gathering.</li>
+        <li>You choose the demo flow: classic Event-Driven Ansible, OpenShift AI (AI), AI with MCP, automation orchestrator, or ServiceNow log gathering.</li>
         <li>You can rehearse on the host any day before the demo; nothing needs cleaning up afterward.</li>
       </ul>
 
@@ -257,7 +257,7 @@
           <tr><td rowspan="2">classic</td><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/845/details" target="_blank" rel="noopener"><em>Automated Response Web Server EDA</em></a> restarts and verifies httpd</td></tr>
           <tr><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1535/details" target="_blank" rel="noopener"><code>EDA Demo - Cause High CPU for 300 seconds</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/844/details" target="_blank" rel="noopener"><em>Automated Response High CPU EDA</em></a> adds one CPU to the VM</td></tr>
 
-          <tr><td rowspan="2">ai</td><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1063/details" target="_blank" rel="noopener"><em>Ansible AI Response</em></a> reads the log and uses Red Hat Ansible Lightspeed to write the fix (currently fails; see Gotchas)</td></tr>
+          <tr><td rowspan="2">ai</td><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1128/details" target="_blank" rel="noopener"><em>Ansible AI Response with RH AI Playbook</em></a> reads the log and uses OpenShift AI to write the fix</td></tr>
           <tr><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1535/details" target="_blank" rel="noopener"><code>EDA Demo - Cause High CPU for 300 seconds</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1144/details" target="_blank" rel="noopener"><em>Ansible AI Enrichment CPU</em></a></td></tr>
 
           <tr><td rowspan="2">aimcp</td><td><a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener"><code>EDA Demo - Break HTTPD</code></a></td><td>Workflow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1342/details" target="_blank" rel="noopener"><em>Ansible AI Enrichment with MCP</em></a>, which waits for an approval</td></tr>
@@ -328,8 +328,8 @@
 
       <div class="flow-card">
         <h3>ai</h3>
-        <p><strong>What it shows:</strong> AAP gathers the failure's logs and asks Red Hat Ansible Lightspeed to write a playbook that fixes the host.</p>
-        <p><strong>How to run it:</strong> run <a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener">"EDA Demo - Break HTTPD"</a> and follow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1063/details" target="_blank" rel="noopener">"Ansible AI Response"</a> in AAP. Check the Gotchas section first: the Lightspeed step currently fails.</p>
+        <p><strong>What it shows:</strong> AAP gathers the failure's logs and asks OpenShift AI to write a playbook that fixes the host.</p>
+        <p><strong>How to run it:</strong> run <a href="https://aap.shadowman.dev/execution/templates/job-template/1534/details" target="_blank" rel="noopener">"EDA Demo - Break HTTPD"</a> and follow <a href="https://aap.shadowman.dev/execution/templates/workflow-job-template/1128/details" target="_blank" rel="noopener">"Ansible AI Response with RH AI Playbook"</a> in AAP.</p>
       </div>
 
       <div class="flow-card">
