@@ -195,7 +195,7 @@
     <article>
 
       <h2 id="what-it-is">What it shows</h2>
-      <p>A CVE fix moves through CI, SBOM scanning, and a zero-downtime canary deployment to production &mdash; using Event-Driven Ansible, Automation Orchestrator, GitHub Actions, Nexus, Dependency-Track, and AAP together. The demo also opens a ServiceNow Change Request for the deployment and notifies Mattermost if the dev stage fails.</p>
+      <p>A CVE fix moves through CI, SBOM scanning, and a zero-downtime canary deployment to production &mdash; using Event-Driven Ansible, Automation Orchestrator, GitHub Actions, Nexus, Dependency-Track, and AAP together. The demo also opens a ServiceNow Change Request for the deployment to Production (after approved in AO). It will notify Mattermost and stop if the dev stage fails or if the approval is denied.</p>
 
       <p>The app itself is a containerized "Random Cat GIFs" app running on a single host, <code>lightwellapp.shadowman.dev</code>, across four ports: <code>5001</code> is dev, <code>5002</code> is test, and <code>5003</code>/<code>5004</code> are production, load-balanced through a NetScaler ADC.</p>
 
@@ -203,7 +203,7 @@
 
       <div class="callout warn">
         <strong class="label">Before you demo this</strong>
-        <p style="margin-bottom:0">This demo shares a single repo and a single VM across everyone who runs it. Your GitHub user needs access to the repo to approve the pull request, and you should check who currently owns the host before redeploying.</p>
+        <p style="margin-bottom:0">This demo shares a single repo and a single VM across everyone who runs it. Your GitHub user needs access to the repo to approve the pull request, and you should check who currently owns the host before redeploying. All components are on the VPN only.</p>
       </div>
 
       <h2 id="setup">Setup</h2>
@@ -215,11 +215,11 @@
 
       <h2 id="running">Running the demo</h2>
       <ol>
-        <li>Run job template <a href="https://aap.shadowman.dev/execution/templates/job-template/1571/details" target="_blank" rel="noopener"><code>Lightwell Demo Git Initiate</code></a> to start CI. This updates <code>requirements.txt</code> to use the fixed Lightwell library and the Nexus-hosted CI config, commits to a new branch, and opens a pull request.</li>
-        <li>Optionally browse the <a href="https://lightwelldemo.shadowman.dev:5000/#preview/browse" target="_blank" rel="noopener">Nexus repos</a> (continue without login, or use your IDM login).</li>
+        <li>Run job template <a href="https://aap.shadowman.dev/execution/templates/job-template/1571/details" target="_blank" rel="noopener"><code>Lightwell Demo Git Initiate</code></a> to start CI. This updates <code>requirements.txt</code> to use the fixed Lightwell library in the requirements.txt and updated the GitHub Action to use a Nexus repo that included Lightwell, commits to a new branch, and opens a pull request.</li>
+        <li>Optionally browse Nexus (continue without login, or use your IDM login): before the fix, the app pulls only from the <a href="https://lightwelldemo.shadowman.dev:5000/#preview/browse/PyPi_repository/" target="_blank" rel="noopener"><code>PyPi_repository</code></a> repo; the PR switches it to the <a href="https://lightwelldemo.shadowman.dev:5000/#preview/browse/Lightwell_python_group/" target="_blank" rel="noopener"><code>Lightwell_python_group</code></a> repo group, which includes the patched Lightwell library.</li>
         <li>Review the PR at <a href="https://github.com/shadowman-lab/Ansible-Lightwell/pulls" target="_blank" rel="noopener">shadowman-lab/Ansible-Lightwell</a>. It starts a GitHub Action that builds a new SBOM (about 2 minutes), visible at <a href="https://lightwelldemo.shadowman.dev:4000/projects" target="_blank" rel="noopener">Dependency-Track</a> (use your IDM login).</li>
         <li>Once the GitHub Action check on the PR passes, click <strong>Merge Pull Request</strong> (the default commit message is fine), then <strong>Confirm Merge</strong>.</li>
-        <li>The merge starts the <a href="https://github.com/shadowman-lab/Ansible-Lightwell/actions" target="_blank" rel="noopener">CI GitHub Action</a>. Once it completes, it pushes an updated SBOM and triggers EDA, which starts <a href="https://automation-orchestrator-automation-orchestrator.apps.ocp.shadowman.dev/workflow-builder/bf94e74a-a8d6-4ea1-85a5-a17015f16806" target="_blank" rel="noopener">this AO workflow</a>.</li>
+        <li>The merge starts the <a href="https://github.com/shadowman-lab/Ansible-Lightwell/actions" target="_blank" rel="noopener">CI GitHub Action</a>. Once it completes, it pushes an updated SBOM to <a href="https://lightwelldemo.shadowman.dev:4000/projects" target="_blank" rel="noopener">Dependency-Track</a> and triggers EDA, which starts <a href="https://automation-orchestrator-automation-orchestrator.apps.ocp.shadowman.dev/workflow-builder/bf94e74a-a8d6-4ea1-85a5-a17015f16806" target="_blank" rel="noopener">this AO workflow</a>.</li>
         <li>Find the run under the <code>shadowman</code> project in the <a href="https://automation-orchestrator-automation-orchestrator.apps.ocp.shadowman.dev/executions" target="_blank" rel="noopener">AO executions list</a>. It pauses for an admin approval before deploying to production &mdash; approve with any message to continue.</li>
         <li>While deploying to production, the app is cycled in and out of the <a href="https://lightwelllb.shadowman.dev/" target="_blank" rel="noopener">NetScaler load balancer</a> virtual server. Refresh the page during the deploy to confirm the app is never down.</li>
         <li>A ServiceNow <a href="https://ven07619.service-now.com/now/nav/ui/classic/params/target/change_request_list.do%3Fsysparm_userpref_module%3Dcd579a82c0a8016400aa77d97a4d70a8%26sysparm_query%3Dactive%253Dtrue%255EEQ%26active%3Dtrue%26sysparm_clear_stack%3Dtrue" target="_blank" rel="noopener">Change Request</a> opens during the deployment and closes automatically once it's done; its work notes include the exact image tag deployed.</li>
