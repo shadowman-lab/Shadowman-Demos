@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports &amp; Dashboards — Shadowman Demos</title>
+<style>
+  :root {
+    --bg: #15171c;
+    --bg-elevated: #1c1f27;
+    --bg-hover: #242833;
+    --border: #2d313c;
+    --text: #e7e9ee;
+    --text-muted: #9aa1b0;
+    --accent: #ee0000;
+    --accent-soft: rgba(238,0,0,0.15);
+    --pill-bg: #262a34;
+    --tag-bg: #2a2e3a;
+    --tag-text: #c3c8d4;
+    --radius: 10px;
+  }
+  body.light {
+    --bg: #f7f7f9;
+    --bg-elevated: #ffffff;
+    --bg-hover: #f0f1f4;
+    --border: #e2e4ea;
+    --text: #1a1c22;
+    --text-muted: #5b6270;
+    --pill-bg: #eceef2;
+    --tag-bg: #eceef2;
+    --tag-text: #3a3f4b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: inherit; }
+  article a, .footer-credit a, .sidebar a[target="_blank"] {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 2px;
+    font-weight: 600;
+  }
+  article a:hover, .footer-credit a:hover, .sidebar a[target="_blank"]:hover {
+    color: #ff5252;
+    text-decoration-color: #ff5252;
+  }
+  article a[target="_blank"]::after,
+  .footer-credit a[target="_blank"]::after,
+  .sidebar a[target="_blank"]::after {
+    content: " ↗";
+    font-weight: 400;
+    text-decoration: none;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--tag-bg); color: var(--tag-text);
+    padding: 0.1rem 0.4rem; border-radius: 5px; font-size: 0.88em;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .topbar .brand {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-weight: 700; font-size: 1.05rem; text-decoration: none;
+  }
+  .topbar .brand .logo { font-size: 1.3rem; }
+  .topbar .brand .sub { color: var(--text-muted); font-weight: 400; font-size: 0.85rem; }
+  .topbar .back-link {
+    font-size: 0.85rem; color: var(--text-muted); text-decoration: none;
+    padding: 0.4rem 0.8rem; border-radius: 999px; border: 1px solid var(--border);
+  }
+  .topbar .back-link:hover { background: var(--bg-hover); }
+  .mode-toggle {
+    background: var(--pill-bg); border: 1px solid var(--border); color: var(--text);
+    padding: 0.4rem 0.8rem; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
+    margin-left: 0.6rem;
+  }
+  .topbar-right { display: flex; align-items: center; }
+  .shell { display: flex; min-height: calc(100vh - 54px); }
+  .sidebar {
+    width: 250px; flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 1.25rem 1rem;
+    background: var(--bg-elevated);
+    position: sticky; top: 54px; align-self: flex-start;
+    max-height: calc(100vh - 54px); overflow-y: auto;
+  }
+  .sidebar h4 {
+    text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.08em;
+    color: var(--text-muted); margin: 1.1rem 0 0.5rem;
+  }
+  .sidebar h4:first-child { margin-top: 0; }
+  .sidebar a.nav-link {
+    display: block; padding: 0.35rem 0.5rem; border-radius: 6px;
+    text-decoration: none; color: var(--text); font-size: 0.88rem;
+  }
+  .sidebar a.nav-link:hover { background: var(--bg-hover); }
+  .main { flex: 1; padding: 1.5rem 2.5rem 4rem; max-width: 980px; }
+  .page-title { font-size: 1.8rem; margin: 0 0 0.2rem; }
+  .byline { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 1.75rem; }
+  article h2 {
+    font-size: 1.25rem; margin: 2.2rem 0 0.8rem;
+    padding-top: 0.6rem; border-top: 1px solid var(--border);
+  }
+  article h2:first-of-type { border-top: none; padding-top: 0; margin-top: 0.5rem; }
+  article h3 { font-size: 1.02rem; margin: 1.4rem 0 0.5rem; color: var(--text); }
+  article p { line-height: 1.6; margin: 0 0 0.9rem; }
+  .lede { color: var(--text-muted); font-size: 0.95rem; }
+  table.guide {
+    width: 100%; border-collapse: collapse; margin: 0 0 1.5rem;
+    font-size: 0.88rem;
+  }
+  table.guide th {
+    text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+  table.guide td {
+    padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--border);
+    vertical-align: top; line-height: 1.45;
+  }
+  table.guide tr:hover td { background: var(--bg-hover); }
+  table.guide .name-cell { font-weight: 600; white-space: nowrap; }
+  table.guide .icon-cell { width: 1.6rem; text-align: center; }
+  .callout {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: var(--radius); padding: 1rem 1.2rem; margin: 1rem 0 1.5rem;
+  }
+  .callout strong.label {
+    display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-muted); margin-bottom: 0.4rem;
+  }
+  .footer-credit { margin-top: 2.5rem; font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { padding: 1.25rem 1.25rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo">🧑‍🚀</span> Shadowman Demos <span class="sub">by Alex Dworjan</span>
+  </a>
+  <div class="topbar-right">
+    <a class="back-link" href="index.html">&larr; Back to catalog</a>
+    <button class="mode-toggle" id="modeToggle">Light mode</button>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <a class="nav-link" href="#fleet-reports">Fleet HTML reports</a>
+    <a class="nav-link" href="#grafana">Grafana dashboards</a>
+
+    <h4>Reference</h4>
+    <a class="nav-link" href="index.html">Demo catalog</a>
+  </aside>
+
+  <main class="main">
+    <h1 class="page-title">Reports &amp; Dashboards</h1>
+    <p class="byline">Live links into report.shadowman.dev and grafprom.shadowman.dev</p>
+
+    <article>
+      <p class="lede">Every fleet-wide report rendered by the Core Automation playbooks lands on <code>report.shadowman.dev</code> under <code>/var/www/html/</code>. The PQC posture data is also fed into Grafana on <code>grafprom.shadowman.dev</code> for live dashboarding. Direct links below.</p>
+
+      <h2 id="fleet-reports">Fleet HTML reports</h2>
+      <table class="guide">
+        <thead><tr><th></th><th>Report</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td class="icon-cell">🩹</td><td class="name-cell"><a href="https://report.shadowman.dev/patch.html" target="_blank" rel="noopener">Patch Report</a></td><td>Combined Linux + Windows patch run summary.</td></tr>
+          <tr><td class="icon-cell">🐧</td><td class="name-cell"><a href="https://report.shadowman.dev/linuxpatch.html" target="_blank" rel="noopener">Linux Patch Report</a></td><td>RHEL-specific patch run detail.</td></tr>
+          <tr><td class="icon-cell">🪟</td><td class="name-cell"><a href="https://report.shadowman.dev/windowspatch.html" target="_blank" rel="noopener">Windows Patch Report</a></td><td>Windows-specific patch run detail.</td></tr>
+          <tr><td class="icon-cell">🐧</td><td class="name-cell"><a href="https://report.shadowman.dev/linux.html" target="_blank" rel="noopener">Ansible Linux Report</a></td><td>RHEL fleet version and full installed package/service information.</td></tr>
+          <tr><td class="icon-cell">🪟</td><td class="name-cell"><a href="https://report.shadowman.dev/windows.html" target="_blank" rel="noopener">Ansible Windows Report</a></td><td>Windows fleet version and full installed package/service information.</td></tr>
+          <tr><td class="icon-cell">🌐</td><td class="name-cell"><a href="https://report.shadowman.dev/network.html" target="_blank" rel="noopener">Ansible Network Report</a></td><td>Network fleet to include firmware version and device configuration.</td></tr>
+          <tr><td class="icon-cell">☁️</td><td class="name-cell"><a href="https://report.shadowman.dev/cloud.html" target="_blank" rel="noopener">Basic Cloud Automation Report</a></td><td>Basic Subscription detail report for Azure.</td></tr>
+          <tr><td class="icon-cell">☁️</td><td class="name-cell"><a href="https://report.shadowman.dev/clouddetailed.html" target="_blank" rel="noopener">Detailed Azure Cloud Report</a></td><td>Per-region detail across an Azure subscriptioon.</td></tr>
+          <tr><td class="icon-cell">🟧</td><td class="name-cell"><a href="https://report.shadowman.dev/cloudawsdetailed.html" target="_blank" rel="noopener">Detailed AWS Cloud Report</a></td><td>AWS-specific per region report.</td></tr>
+          <tr><td class="icon-cell">🏷️</td><td class="name-cell"><a href="https://report.shadowman.dev/tags.html" target="_blank" rel="noopener">Tags Report</a></td><td>VM tag inventory of all lab resources.</td></tr>
+          <tr><td class="icon-cell">💰</td><td class="name-cell"><a href="https://report.shadowman.dev/aaproi.html" target="_blank" rel="noopener">Ansible Automation ROI Report</a></td><td>Time/cost-saved rollup across job runs.</td></tr>
+          <tr><td class="icon-cell">🔑</td><td class="name-cell"><a href="https://report.shadowman.dev/ad_users.html" target="_blank" rel="noopener">Active Directory Users</a></td><td>AD user inventory snapshot.</td></tr>
+          <tr><td class="icon-cell">📜</td><td class="name-cell"><a href="https://report.shadowman.dev/cert.html" target="_blank" rel="noopener">Certificate Report</a></td><td>Certificate inventory and expiry status.</td></tr>
+          <tr><td class="icon-cell">🛡️</td><td class="name-cell"><a href="https://report.shadowman.dev/openscap/index.html" target="_blank" rel="noopener">SCAP Scan Report</a></td><td>OpenSCAP compliance scan results (NIST/CIS/PCI).</td></tr>
+          <tr><td class="icon-cell">🔬</td><td class="name-cell"><a href="https://report.shadowman.dev/pqc_rhel_fleet_report.html" target="_blank" rel="noopener">PQC Fleet Cryptographic Posture</a></td><td>RHEL fleet-wide SSH key/cert/TLS-service PQC readiness.</td></tr>
+          <tr><td class="icon-cell">🔬</td><td class="name-cell"><a href="https://report.shadowman.dev/pqc_windows_fleet_report.html" target="_blank" rel="noopener">PQC Fleet Cryptographic Posture — Windows</a></td><td>Windows fleet-wide cert/TLS/OpenSSH PQC readiness.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="grafana">Grafana dashboards</h2>
+      <p>Live dashboards on <code>grafprom.shadowman.dev</code>, organized into four folders.</p>
+
+      <h3>AAP</h3>
+      <table class="guide">
+        <thead><tr><th></th><th>Dashboard</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td class="icon-cell">📊</td><td class="name-cell"><a href="https://grafprom.shadowman.dev:3000/d/ddpg6plktd9tsa/aap-metrics" target="_blank" rel="noopener">AAP - Metrics</a></td><td>Automation controller job/host metrics.</td></tr>
+          <tr><td class="icon-cell">📊</td><td class="name-cell"><a href="https://grafprom.shadowman.dev:3000/d/000000039/aap-postgresql-database" target="_blank" rel="noopener">AAP - PostgreSQL Database</a></td><td>Controller's backing PostgreSQL database health.</td></tr>
+          <tr><td class="icon-cell">📊</td><td class="name-cell"><a href="https://grafprom.shadowman.dev:3000/d/dTC0e9wZk/metrics-controller" target="_blank" rel="noopener">Metrics Controller</a></td><td>Controller node/service metrics.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Compliance</h3>
+      <table class="guide">
+        <thead><tr><th></th><th>Dashboard</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td class="icon-cell">🛡️</td><td class="name-cell"><a href="https://grafprom.shadowman.dev:3000/d/aac-executive-summary/aac-executive-summary" target="_blank" rel="noopener">AAC - Executive Summary</a></td><td>High-level compliance posture rollup.</td></tr>
+          <tr><td class="icon-cell">🛡️</td><td class="name-cell"><a href="https://grafprom.shadowman.dev:3000/d/aac-compliance-001/aac-infrastructure-compliance" target="_blank" rel="noopener">AAC Infrastructure Compliance</a></td><td>Per-host infrastructure compliance detail.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>PQC</h3>
+      <table class="guide">
+        <thead><tr><th></th><th>Dashboard</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td class="icon-cell">🔬</td><td class="name-cell"><a href="https://grafprom.shadowman.dev:3000/d/pqc-posture-001/pqc-fleet-posture" target="_blank" rel="noopener">PQC Fleet Posture</a></td><td>Fleet-wide quantum-readiness summary — hosts scanned, PQC-ready %, vulnerable SSH keys/certs/TLS services.</td></tr>
+          <tr><td class="icon-cell">🔬</td><td class="name-cell"><a href="https://grafprom.shadowman.dev:3000/d/pqc-host-detail-001/pqc-host-detail" target="_blank" rel="noopener">PQC Host Detail</a></td><td>Per-host drill-down of SSH host keys, certificates, and TLS services with PQC risk flags.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Server Dashboards</h3>
+      <table class="guide">
+        <thead><tr><th></th><th>Dashboard</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td class="icon-cell">📊</td><td class="name-cell"><a href="https://grafprom.shadowman.dev:3000/d/ad2qxb7/metric-servers" target="_blank" rel="noopener">Metric Servers</a></td><td>Host-level OS metrics (CPU/memory/disk) across the fleet.</td></tr>
+        </tbody>
+      </table>
+
+    </article>
+
+    <div class="footer-credit">Reports &amp; Dashboards · <a href="index.html">Back to the Shadowman Demos catalog</a></div>
+  </main>
+</div>
+
+<script>
+document.getElementById("modeToggle").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  document.getElementById("modeToggle").textContent =
+    document.body.classList.contains("light") ? "Dark mode" : "Light mode";
+});
+</script>
+
+</body>
+</html>
